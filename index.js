@@ -1,0 +1,124 @@
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+const pino = require('pino');
+const { commands, trackPresence, menuButtons } = require('./commands/commands');
+const { tapped, sendWithButtons } = require('./commands/buttons');
+
+const OWNER = process.env.OWNER_NUMBER || '254111783552';
+const PREFIX = process.env.PREFIX || '.';
+const MODE = process.env.MODE || 'private';
+const settings = { mode: MODE };
+const AUTH = path.join(__dirname, 'session');
+
+const box = (lines, title = '𝐚𝐝𝐞𝐳 𝐛𝐨𝐭') => {
+  const body = lines.join('\n').split('\n').map((l) => `│ ${l}`).join('\n');
+  return `╭─❏ 「 ${title.toUpperCase()} 」\n│\n${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀𝐃𝐄𝐙 𝐓𝐄𝐂𝐇`;
+};
+
+// Accepts SESSION_ID (ADEZ~...) or SESSION (KLINETON;;;... / ADEZ;;;...)
+function loadSession() {
+  if (fs.existsSync(path.join(AUTH, 'creds.json'))) return;
+  const id = (process.env.SESSION_ID || process.env.SESSION || '').trim();
+  const unzip = (data) => zlib.gunzipSync(Buffer.from(data, 'base64'));
+  const [head, data] = id.split(';;;');
+  let creds;
+  if (id.startsWith('ADEZ~')) creds = unzip(id.slice(5));
+  else if (['KLINETON', 'ADEZ'].includes(head) && data) creds = Buffer.from(JSON.parse(unzip(data).toString()).files['creds.json'], 'base64');
+  else throw new Error('Set SESSION_ID or SESSION from your pair site');
+  fs.mkdirSync(AUTH, { recursive: true });
+  fs.writeFileSync(path.join(AUTH, 'creds.json'), creds);
+}
+
+let announced = false;
+
+async function start() {
+  const { default: makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, DisconnectReason } = await import('@whiskeysockets/baileys');
+  const { state, saveCreds } = await useMultiFileAuthState(AUTH);
+  const { version } = await fetchLatestBaileysVersion();
+  const sock = makeWASocket({ version, auth: state, logger: pino({ level: 'silent' }), markOnlineOnConnect: false });
+  sock.ev.on('creds.update', saveCreds);
+  trackPresence(sock);
+
+  sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
+    if (connection) console.log('Connection:', connection, connection === 'close' ? `code ${lastDisconnect?.error?.output?.statusCode} ${lastDisconnect?.error?.message || ''}` : '');
+    if (connection === 'open') {
+      console.log('𝐚𝐝𝐞𝐳 𝐛𝐨𝐭 connected');
+      if (!announced) {
+        announced = true;
+        const self = `${sock.user.id.split(':')[0].split('@')[0]}@s.whatsapp.net`;
+        await sendWithButtons(sock, self, {
+          image: fs.readFileSync(path.join(__dirname, 'commands', 'bot.jpg')),
+          text: box(['Status: CONNECTED ✅', `Mode: ${MODE}`, `Prefix: ${PREFIX}`], 'Connected'),
+          buttons: [['📜 Menu', `${PREFIX}menu`], ['🏓 Ping', `${PREFIX}ping`], ['👤 Owner', `${PREFIX}owner`]],
+        }).catch(console.error);
+      }
+    } else if (connection === 'close') {
+      if (lastDisconnect?.error?.output?.statusCode === DisconnectReason.loggedOut) {
+        console.error('Logged out. Pair again and update SESSION.');
+      } else {
+        setTimeout(() => start().catch(console.error), 3000);
+      }
+    }
+  });
+
+  sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    for (const m of messages) {
+      // Own commands can arrive as 'append'; only accept recent ones so history is not replayed
+      const recent = Date.now() / 1000 - Number(m.messageTimestamp) < 60;
+      if (type !== 'notify' && !(m.key.fromMe && recent)) continue;
+      // Unwrap disappearing messages
+      if (m.message?.ephemeralMessage) m.message = m.message.ephemeralMessage.message;
+      const text = tapped(m.message) || m.message?.conversation || m.message?.extendedTextMessage?.text || m.message?.imageMessage?.caption || m.message?.videoMessage?.caption || '';
+      if (!text.startsWith(PREFIX)) continue;
+      const [first, ...args] = text.slice(PREFIX.length).trim().split(/\s+/);
+      const sender = [m.key.participant, m.key.participantPn, m.key.participantAlt, m.key.remoteJid, m.key.remoteJidAlt, m.key.senderPn].filter(Boolean).map((j) => j.endsWith('@g.us') ? '' : j.split('@')[0].split(':')[0]);
+      const isOwner = !!m.key.fromMe || sender.some((n) => n && [OWNER, ...(process.env.SUDO || '').split(',')].includes(n));
+      if (settings.mode === 'private' && !isOwner) continue;
+      const name = first.toLowerCase();
+      if (!Object.hasOwn(commands, name)) continue;
+      console.log('Command:', name);
+      const react = (emoji) => sock.sendMessage(m.key.remoteJid, { react: { text: emoji, key: m.key } }).catch(console.error);
+      let lines;
+      let emoji = '✅';
+      try {
+        lines = await commands[name]({ sock, m, args, owner: OWNER, isOwner, prefix: PREFIX, mode: settings.mode, settings });
+      } catch (e) {
+        console.error(name, e.message);
+        lines = [`❌ ${e.message}`];
+        emoji = '❌';
+      }
+      await react(emoji);
+      if (lines) await sock.sendMessage(m.key.remoteJid, { text: box(lines, name) }, { quoted: m }).catch(console.error);
+    }
+  });
+}
+
+const app = express();
+app.get('/', (_, res) => res.send('𝐚𝐝𝐞𝐳 𝐛𝐨𝐭 is running'));
+app.get('/health', (_, res) => res.json({ status: 'ok', uptime: Math.floor(process.uptime()) }));
+app.listen(process.env.PORT || 3000);
+
+// Keep alive: ping our public URL every 5 minutes, retry quickly if it fails
+const URL_BASE = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+async function keepAlive() {
+  let wait = 5 * 60 * 1000;
+  try {
+    const r = await fetch(`${URL_BASE}/health`, { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(`status ${r.status}`);
+    console.log('Keep alive: ok');
+  } catch (e) {
+    console.error('Keep alive failed:', e.message);
+    wait = 60 * 1000;
+  }
+  setTimeout(keepAlive, wait);
+}
+if (URL_BASE) setTimeout(keepAlive, 30000);
+else console.log('Keep alive off: set APP_URL');
+
+process.on('unhandledRejection', (e) => console.error('Unhandled:', e?.message || e));
+
+loadSession();
+start().catch((e) => { console.error(e); process.exit(1); });
+          
