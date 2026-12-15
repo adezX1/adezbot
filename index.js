@@ -1,9 +1,21 @@
+// Load .env if present (Katabump, VPS). Real environment variables always win.
+try {
+  for (const line of require('fs').readFileSync(require('path').join(__dirname, '.env'), 'utf8').split('\n')) {
+    const t = line.trim();
+    const i = t.indexOf('=');
+    if (!t || t.startsWith('#') || i < 1) continue;
+    const k = t.slice(0, i).trim();
+    if (!(k in process.env)) process.env[k] = t.slice(i + 1).trim().replace(/^["']|["']$/g, '');
+  }
+} catch { /* no .env file */ }
+
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const pino = require('pino');
-const { commands, trackPresence, menuButtons } = require('./commands/commands');
+const { commands, trackPresence, menuButtons, registerGroup } = require('./commands/commands');
+const parapanda = require('./commands/parapanda');
 const { tapped, sendWithButtons } = require('./commands/buttons');
 const { quoteCard } = require('./commands/style');
 const { notify } = require('./commands/notify');
@@ -93,11 +105,12 @@ async function start() {
       // Unwrap disappearing messages
       if (m.message?.ephemeralMessage) m.message = m.message.ephemeralMessage.message;
       const text = tapped(m.message) || m.message?.conversation || m.message?.extendedTextMessage?.text || m.message?.imageMessage?.caption || m.message?.videoMessage?.caption || '';
+      if (type === 'notify') await parapanda.onMessage(sock, m).catch((e) => console.error('Parapanda tap:', e.message));
       const PREFIX = settings.prefix;
       if (!text.startsWith(PREFIX)) continue;
       const [first, ...args] = text.slice(PREFIX.length).trim().split(/\s+/);
       const sender = [m.key.participant, m.key.participantPn, m.key.participantAlt, m.key.remoteJid, m.key.remoteJidAlt, m.key.senderPn].filter(Boolean).map((j) => j.endsWith('@g.us') ? '' : j.split('@')[0].split(':')[0]);
-      const isOwner = !!m.key.fromMe || sender.some((n) => n && [OWNER, ...(process.env.SUDO || '').split(',')].includes(n));
+      const isOwner = !!m.key.fromMe || sender.some((n) => n && [OWNER, ...(process.env.SUDO || '').split(','), ...parapanda.sudo()].includes(n));
       if (settings.mode === 'private' && !isOwner) continue;
       const name = first.toLowerCase();
       if (!Object.hasOwn(commands, name)) continue;
@@ -129,10 +142,10 @@ const app = express();
 app.get('/', (_, res) => res.sendFile(path.join(__dirname, 'status.html')));
 app.get('/health', (_, res) => res.json({ status: 'ok', connected: online, uptime: Math.floor(process.uptime()) }));
 app.get('/status', (_, res) => res.sendFile(path.join(__dirname, 'status.html')));
-app.listen(process.env.PORT || 3000);
+app.listen(process.env.PORT || process.env.SERVER_PORT || 3000);
 
 // Keep alive: ping our public URL every 5 minutes, retry quickly if it fails
-const URL_BASE = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+const URL_BASE = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || (process.env.HEROKU_APP_NAME ? `https://${process.env.HEROKU_APP_NAME}.herokuapp.com` : '') || '').replace(/\/+$/, '');
 async function keepAlive() {
   let wait = 5 * 60 * 1000;
   try {
@@ -146,11 +159,11 @@ async function keepAlive() {
   setTimeout(keepAlive, wait);
 }
 if (URL_BASE) setTimeout(keepAlive, 30000);
-else console.log('Keep alive off: set APP_URL');
+else console.log('Keep alive off: set APP_URL (Heroku: set HEROKU_APP_NAME)');
 
 process.on('unhandledRejection', (e) => console.error('Unhandled:', e?.message || e));
 
 loadSession();
-start().catch((e) => { console.error(e); process.exit(1); });
+parapanda.init(commands, prefs, registerGroup).finally(() => start().catch((e) => { console.error(e); process.exit(1); }));
 
-                 
+

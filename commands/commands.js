@@ -77,6 +77,12 @@ async function menu({ sock, m, prefix, owner }, view) {
   await sock.sendMessage(m.key.remoteJid, { text: `${header}\n\n${body}\n\n${footer}`, mentions }, { quoted });
 }
 
+// Adds a menu category (or extends an existing one) and its .<name>menu command
+function registerGroup(title, list) {
+  GROUPS[title] = [...new Set([...(GROUPS[title] || []), ...list])];
+  commands[`${title.toLowerCase()}menu`] = (c) => menu(c, title);
+}
+
 const commands = {
   ...extra,
   ...more,
@@ -138,5 +144,5 @@ function trackPresence(sock) {
   });
 }
 
-module.exports = { commands, trackPresence, menuButtons };
-  
+module.exports = { commands, trackPresence, menuButtons, registerGroup };
+

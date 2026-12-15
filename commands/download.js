@@ -68,6 +68,10 @@ const run = (args) => new Promise((resolve, reject) => {
 });
 
 async function search(query, count = 5) {
+  try {
+    const found = await gifted.ytSearch(query, count);
+    if (found.length) return found;
+  } catch (e) { console.error('gifted search:', e.message); }
   const out = await run(['--flat-playlist', '--print', '%(title)s\t%(duration_string)s\t%(id)s', '--', `ytsearch${count}:${query}`]);
   return out.trim().split('\n').filter(Boolean).map((line) => {
     const [title, duration, id] = line.split('\t');
@@ -95,7 +99,7 @@ const FALLBACK = {
   tiktok: ['tiktok', 'tiktokdlv2', 'tiktokdlv3', 'tiktokdlv4', 'tiktokdlv5'],
   instagram: ['instadl', 'instadlv2'],
   facebook: ['facebook', 'facebookv2', 'facebookv3'],
-  twitter: ['twitterdl', 'twitterdlv2'],
+  twitter: ['twitter', 'twitterdl', 'twitterdlv2'],
   soundcloud: ['soundclouddl'],
   pinterest: ['pinterest', 'pinterestdlv2', 'pinterestdlv3', 'pinterestdlv4'],
 };
@@ -122,9 +126,11 @@ async function viaYtDlp(target, type) {
 }
 
 // One download at a time to protect server memory.
-// YouTube goes through Gifted API first (YouTube blocks server IPs), then yt-dlp.
-// Other sites use yt-dlp first, then the API.
+// Every site goes through Gifted API first (works on Heroku, Katabump, Render, anywhere),
+// then yt-dlp is tried only if it happens to be installed on the host.
 // site: restrict links to one site; searchOk: plain words search YouTube
+const hasYtDlp = () => new Promise((ok) => execFile('yt-dlp', ['--version'], { timeout: 8000 }, (e) => ok(!e)));
+
 async function download({ sock, m }, input, type, { site, searchOk = false } = {}) {
   if (!input) throw new Error(searchOk ? 'Type a song or video name after the command, e.g. .play faded' : 'Put the link after the command, e.g. .tiktok <link>');
   return lock(async () => {
@@ -132,27 +138,34 @@ async function download({ sock, m }, input, type, { site, searchOk = false } = {
     if (/^https?:\/\//i.test(input)) target = checkUrl(input, site);
     else if (searchOk) {
       const [hit] = await search(input, 1).catch(() => []);
-      target = hit ? hit.url : `ytsearch1:${input}`;
+      if (!hit) throw new Error('No results found');
+      target = hit.url;
     } else throw new Error('Send a link');
 
-    const kind = target.startsWith('ytsearch') ? null : siteOf(target);
+    const kind = siteOf(target);
     let content = null;
+    let apiError = null;
     if (kind === 'youtube') {
       content = await gifted.youtube(target, type).catch((e) => {
         if (e.tooBig) throw e;
+        apiError = e;
         console.error('gifted youtube:', e.message);
+        return null;
+      });
+    } else if (FALLBACK[kind]) {
+      content = await gifted.media(FALLBACK[kind], target, type).catch((e) => {
+        if (e.tooBig) throw e;
+        apiError = e;
+        console.error('gifted', kind, e.message);
         return null;
       });
     }
     if (!content) {
+      if (!(await hasYtDlp())) throw new Error(apiError ? `${apiError.message}. Try again in a moment` : 'Download failed. Try another link');
       try {
         content = await viaYtDlp(target, type);
       } catch (e) {
-        if (!FALLBACK[kind]) throw e;
-        content = await gifted.media(FALLBACK[kind], target, type).catch((e2) => {
-          console.error('gifted fallback:', e2.message);
-          throw e;
-        });
+        throw apiError && /Download failed/.test(e.message) ? new Error(`${apiError.message}. Try again in a moment`) : e;
       }
     }
     await sock.sendMessage(m.key.remoteJid, content, { quoted: m });

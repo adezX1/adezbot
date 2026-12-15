@@ -7,6 +7,31 @@ WhatsApp bot by Arnold Adez.
 2. Create a **Web Service** with runtime **Docker**.
 3. Add a session variable (below) and deploy.
 
+## Deploy on Heroku
+1. Create the app, then set the stack to container: `heroku stack:set container -a YOUR_APP`
+2. Config vars: `SESSION_ID`, `OWNER_NUMBER`, `HEROKU_APP_NAME` (your app name, for keep-alive), optional `GIFTED_APIKEY`.
+3. Push the repo. `heroku.yml` builds the Dockerfile (ffmpeg + yt-dlp included).
+4. Scale the web dyno: `heroku ps:scale web=1`.
+Heroku's disk resets on every restart, so the bot logs in again from `SESSION_ID` each time.
+
+## Deploy on Katabump (or any Node panel / VPS)
+1. Upload the files, pick a **Node 20+** egg, startup command `npm start`.
+2. Set `SESSION_ID`, `OWNER_NUMBER` etc. in the Startup/Variables tab, or copy `.env.example` to `.env`.
+3. yt-dlp and ffmpeg are not installed on panels. Downloads still work because every site goes through Gifted API first. Only `.sticker`/`.toimg` need ffmpeg.
+
+## Parapanda commands
+All 72 Parapanda plugins live in `parapanda/plugins` and run inside Adez (same prefix, mode and owner rules). 53 are new, the other 19 share a name with an Adez command (ai, ping, stats, close, open, demote, promote, hidetag, leave, link, revoke, tagall, play, video, tiktok, yts, sticker, upload, settings) so the Adez version stays. Set `PREFER_PARAPANDA=on` to use the Parapanda version of those instead.
+They show up in `.menu` / `.menu2` under their category. `.help` lists them too.
+
+| Variable | Used by |
+|---|---|
+| `API_KEYS` | `.ocr` (Gemini keys, comma separated) |
+| `BUTTONS=on` | Turn on tap buttons in Parapanda commands (off by default, same as Parapanda) |
+
+Parapanda data (sudo list, extra settings) is saved in `parapanda/data/`. On Heroku this resets on restart, so use the `SUDO` variable for permanent sudo numbers.
+Parapanda's built-in developer numbers (always super-users in the original) are removed.
+Parapanda's background features (antidelete, antiedit, chatbot, auto-join, newsletter react) are NOT part of Adez, so those toggles in Parapanda's settings do nothing here.
+
 ## Settings
 | Variable | Meaning | Default |
 |---|---|---|
@@ -23,6 +48,8 @@ WhatsApp bot by Arnold Adez.
 | `APP_URL` | Address for keep-alive | Render URL |
 | `COOKIES_FILE` | Cookies file for blocked downloads (e.g. `/etc/secrets/cookies.txt`) | none |
 | `COOKIES_B64` | Same cookies, as base64 text | none |
+| `GIFTED_API_KEY` | Same as `GIFTED_APIKEY` (either name works) | `gifted` |
+| `HEROKU_APP_NAME` | Heroku app name, used for keep-alive | none |
 | `GIFTED_APIKEY` | Your Gifted API key (api.gifted.co.ke). Free test key `gifted` is used if empty | `gifted` |
 
 \*Set one of the two. Never share it or commit it to GitHub.
@@ -44,4 +71,4 @@ WhatsApp bot by Arnold Adez.
 Open `https://your-bot.onrender.com`.
 
 ## Downloads
-YouTube downloads go through Gifted API first (YouTube blocks server IPs), then yt-dlp. TikTok, Instagram, Facebook, X, SoundCloud and Pinterest use yt-dlp first, then the API.
+Same flow as Parapanda. `.play`/`.video` search with yts.gifted.co.ke, then try the mcow server and the Gifted endpoint list (ytmp3v2, ytaudio, yta, ... / ytmp4v2, ytvideo, ytv, ...) one after another. TikTok, Instagram, Facebook and X use their Gifted endpoints. yt-dlp is only a backup, if the host has it.
