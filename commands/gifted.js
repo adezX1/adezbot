@@ -23,6 +23,7 @@ function endpoint(name, params = {}) {
 
 function failure(status) {
   if (status === 401) return new ApiError('API key rejected. Owner: set a valid GIFTED_APIKEY', { final: true });
+  if (status === 403) return new ApiError('API refused the request (403). Owner: set a valid GIFTED_APIKEY', { final: true });
   if (status === 429) return new ApiError('API is busy. Try again in a few seconds', { final: true });
   return new ApiError(`API error (${status})`);
 }
@@ -159,3 +160,4 @@ const text = (r) => {
 const items = (r) => (Array.isArray(r) ? r : r && typeof r === 'object' ? Object.values(r).find(Array.isArray) || [] : []);
 
 module.exports = { ApiError, json, youtube, media, fromUrl, pickUrl, text, items };
+  
