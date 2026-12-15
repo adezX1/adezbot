@@ -33,6 +33,7 @@ function loadSession() {
 }
 
 let announced = false;
+let online = false;
 
 async function start() {
   const { default: makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, DisconnectReason } = await import('@whiskeysockets/baileys');
@@ -45,6 +46,7 @@ async function start() {
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
     if (connection) console.log('Connection:', connection, connection === 'close' ? `code ${lastDisconnect?.error?.output?.statusCode} ${lastDisconnect?.error?.message || ''}` : '');
+    if (connection) online = connection === 'open';
     if (connection === 'open') {
       console.log('𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© connected');
       if (!announced) {
@@ -104,8 +106,9 @@ async function start() {
 }
 
 const app = express();
-app.get('/', (_, res) => res.send('𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© is running'));
-app.get('/health', (_, res) => res.json({ status: 'ok', uptime: Math.floor(process.uptime()) }));
+app.get('/', (_, res) => res.sendFile(path.join(__dirname, 'status.html')));
+app.get('/health', (_, res) => res.json({ status: 'ok', connected: online, uptime: Math.floor(process.uptime()) }));
+app.get('/status', (_, res) => res.sendFile(path.join(__dirname, 'status.html')));
 app.listen(process.env.PORT || 3000);
 
 // Keep alive: ping our public URL every 5 minutes, retry quickly if it fails
@@ -130,4 +133,4 @@ process.on('unhandledRejection', (e) => console.error('Unhandled:', e?.message |
 loadSession();
 start().catch((e) => { console.error(e); process.exit(1); });
 
-      
+    
