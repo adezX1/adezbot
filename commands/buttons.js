@@ -26,14 +26,13 @@ async function sendCard(sock, jid, { image, text, footer = '', buttons, quoted, 
   await sock.relayMessage(jid, msg.message, { messageId: msg.key.id, additionalNodes: nodes });
 }
 
-// Tries the button card first, then falls back to plain picture/text
+// Sends picture + text as a normal message first (always visible), then the buttons
 async function sendWithButtons(sock, jid, opts) {
-  if (process.env.BUTTONS !== 'off') {
-    try { return await sendCard(sock, jid, opts); } catch (e) { console.error('Buttons failed:', e.message); }
-  }
-  const plain = { text: opts.text, mentions: opts.mentions };
-  const content = opts.image ? { image: opts.image, caption: opts.text, mentions: opts.mentions } : plain;
-  return sock.sendMessage(jid, content, opts.quoted ? { quoted: opts.quoted } : undefined);
+  const { image, text, mentions, quoted } = opts;
+  const content = image ? { image, caption: text, mentions } : { text, mentions };
+  await sock.sendMessage(jid, content, quoted ? { quoted } : undefined);
+  if (process.env.BUTTONS === 'off') return;
+  try { await sendCard(sock, jid, { ...opts, image: undefined, text: 'Tap a button' }); } catch (e) { console.error('Buttons failed:', e.message); }
 }
 
 // Returns the command behind a tapped button

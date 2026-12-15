@@ -89,7 +89,7 @@ module.exports = {
   sticker: (c) => convert(c, true),
   toimg: (c) => convert(c, false),
   calc,
-  alive: () => ['𝐚𝐝𝐞𝐳 𝐛𝐨𝐭 is online ✅', `Uptime: ${uptime()}`],
+  alive: () => ['𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© is online ✅', `Uptime: ${uptime()}`],
   runtime: () => [uptime()],
   owner: ({ owner }) => ['Owner: Arnold Adez', `wa.me/${owner}`],
   jid: ({ m }) => [m.key.remoteJid],

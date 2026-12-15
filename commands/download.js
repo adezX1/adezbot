@@ -58,7 +58,7 @@ const IMAGES = ['.jpg', '.jpeg', '.png', '.webp'];
 // Downloads with yt-dlp, one at a time to protect server memory.
 // site: restrict links to one site; searchOk: plain words search YouTube
 async function download({ sock, m }, input, type, { site, searchOk = false } = {}) {
-  if (!input) throw new Error(searchOk ? 'Type a name or link' : 'Send a link');
+  if (!input) throw new Error(searchOk ? 'Type a song or video name after the command, e.g. .play faded' : 'Put the link after the command, e.g. .tiktok <link>');
   return lock(async () => {
     let dir;
     try {
@@ -69,7 +69,7 @@ async function download({ sock, m }, input, type, { site, searchOk = false } = {
       dir = await fs.mkdtemp(path.join(os.tmpdir(), 'dl-'));
       const format = type === 'audio'
         ? ['-f', 'bestaudio/best', '-x', '--audio-format', 'mp3', '--max-filesize', '20M']
-        : ['-f', 'best[height<=480][ext=mp4]/best[height<=480]/best', '--max-filesize', '40M'];
+        : ['-f', 'bv*[height<=480]+ba/b[height<=480]/b', '-S', 'vcodec:h264,acodec:aac', '--merge-output-format', 'mp4', '--max-filesize', '40M'];
       await run([...format, '-o', path.join(dir, 'file.%(ext)s'), '--', target]);
       const file = (await fs.readdir(dir))[0];
       if (!file) throw new Error('No file. It may be too large');

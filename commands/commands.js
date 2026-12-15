@@ -51,7 +51,7 @@ const menuButtons = (prefix) => [['📜 Full Menu', `${prefix}fullmenu`], ['👥
 async function menu({ sock, m, prefix, mode }, view) {
   const user = m.key.fromMe ? sock.user.id : m.key.participant || m.key.remoteJid;
   const total = Object.values(GROUPS).flat().length;
-  const head = [`${greeting()}, @${num(user)}`, '', 'Bot: 𝐚𝐝𝐞𝐳 𝐛𝐨𝐭', 'Owner: Arnold Adez', `Prefix: ${prefix}`, `Mode: ${mode}`, `Commands: ${total}`].join('\n');
+  const head = [`${greeting()}, @${num(user)}`, '', 'Bot: 𝐀𝐃𝐄𝐙 𝐗𝐌𝐃©', 'Owner: Arnold Adez', `Prefix: ${prefix}`, `Mode: ${mode}`, `Commands: ${total}`].join('\n');
   const tableOf = (t) => table(t, GROUPS[t].map((c) => prefix + c));
   let body;
   if (view === 'menu') body = table('CATEGORIES', [...Object.keys(GROUPS).map((t) => `${prefix}${t.toLowerCase()}menu`), `${prefix}fullmenu`]);
@@ -110,9 +110,9 @@ const commands = {
     if (!args.length) throw new Error('Type what to search');
     return (await search(args.join(' '))).map((v, i) => `${i + 1}. ${v.title} (${v.duration})\n${v.url}`);
   },
-  play: (c) => download(c, c.args.join(' '), 'audio'),
-  video: (c) => download(c, c.args.join(' '), 'video'),
-  download: (c) => download(c, c.args.join(' '), 'video'),
+  play: (c) => download(c, c.args.join(' '), 'audio', { searchOk: true }),
+  video: (c) => download(c, c.args.join(' '), 'video', { searchOk: true }),
+  download: (c) => download(c, c.args.join(' '), 'video', { searchOk: true }),
 };
 
 function trackPresence(sock) {

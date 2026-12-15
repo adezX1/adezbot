@@ -14,11 +14,11 @@ const MODE = process.env.MODE || 'private';
 const { settings } = prefs;
 const AUTH = path.join(__dirname, 'session');
 
-const box = (lines, title = '𝐚𝐝𝐞𝐳 𝐛𝐨𝐭') => {
+const box = (lines, title = '𝐀𝐃𝐄𝐙 𝐗𝐌𝐃©') => {
   return `*${title.toUpperCase()}*\n\n${lines.join('\n')}`;
 };
 
-// Accepts SESSION_ID (ADEZ~...) or SESSION (KLINETON;;;... / ADEZ;;;...)
+// Accepts SESSION_ID (ADEZ~...) or SESSION (ADEZ;;;...)
 function loadSession() {
   if (fs.existsSync(path.join(AUTH, 'creds.json'))) return;
   const id = (process.env.SESSION_ID || process.env.SESSION || '').trim();
@@ -26,7 +26,7 @@ function loadSession() {
   const [head, data] = id.split(';;;');
   let creds;
   if (id.startsWith('ADEZ~')) creds = unzip(id.slice(5));
-  else if (['KLINETON', 'ADEZ'].includes(head) && data) creds = Buffer.from(JSON.parse(unzip(data).toString()).files['creds.json'], 'base64');
+  else if (head === 'ADEZ' && data) creds = Buffer.from(JSON.parse(unzip(data).toString()).files['creds.json'], 'base64');
   else throw new Error('Set SESSION_ID or SESSION from your pair site');
   fs.mkdirSync(AUTH, { recursive: true });
   fs.writeFileSync(path.join(AUTH, 'creds.json'), creds);
@@ -46,15 +46,16 @@ async function start() {
   sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
     if (connection) console.log('Connection:', connection, connection === 'close' ? `code ${lastDisconnect?.error?.output?.statusCode} ${lastDisconnect?.error?.message || ''}` : '');
     if (connection === 'open') {
-      console.log('𝐚𝐝𝐞𝐳 𝐛𝐨𝐭 connected');
+      console.log('𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© connected');
       if (!announced) {
         announced = true;
+        await new Promise((r) => setTimeout(r, 5000));
         const self = `${sock.user.id.split(':')[0].split('@')[0]}@s.whatsapp.net`;
         await sendWithButtons(sock, self, {
           image: fs.readFileSync(path.join(__dirname, 'commands', 'bot.jpg')),
-          text: ['𝐀𝐃𝐄𝐙 𝐁𝐎𝐓 𝐂𝐎𝐍𝐍𝐄𝐂𝐓𝐄𝐃✦', '', '𝐎𝐖𝐍𝐄𝐑: Arnold Adez', `𝐏𝐑𝐄𝐅𝐈𝐗: ${PREFIX}`, `𝐌𝐎𝐃𝐄: ${settings.mode}`].join('\n'),
+          text: ['𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© 𝐂𝐎𝐍𝐍𝐄𝐂𝐓𝐄𝐃✦', '', '𝐎𝐖𝐍𝐄𝐑: Arnold Adez', `𝐏𝐑𝐄𝐅𝐈𝐗: ${PREFIX}`, `𝐌𝐎𝐃𝐄: ${settings.mode}`].join('\n'),
           buttons: [['📜 Menu', 'menu'], ['🔒 Mode', 'mode'], ['⚙️ Settings', 'settings'], ['🏓 Ping', 'ping'], ['✅ Alive', 'alive'], ['👤 Owner', 'owner']].map(([label, cmd]) => [label, `${PREFIX}${cmd}`]),
-        }).catch(console.error);
+        }).catch((e) => { announced = false; console.error('Alert failed:', e.message); });
       }
     } else if (connection === 'close') {
       if (lastDisconnect?.error?.output?.statusCode === DisconnectReason.loggedOut) {
@@ -101,7 +102,7 @@ async function start() {
 }
 
 const app = express();
-app.get('/', (_, res) => res.send('𝐚𝐝𝐞𝐳 𝐛𝐨𝐭 is running'));
+app.get('/', (_, res) => res.send('𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© is running'));
 app.get('/health', (_, res) => res.json({ status: 'ok', uptime: Math.floor(process.uptime()) }));
 app.listen(process.env.PORT || 3000);
 
