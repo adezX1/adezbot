@@ -17,6 +17,8 @@ WhatsApp bot by Arnold Adez.
 | `PREFIX` | Command prefix | `.` |
 | `MODE` | `private` or `public` | `private` |
 | `QUOTE_NAME` | Name on the contact card quoted above every reply | `ADEZ XMD` |
+| `NOTIFY_NAME` | Name on notification cards | `adezX` |
+| `NOTIFY_LINK` | Link opened by the card's "View details" | your channel |
 | `BUTTONS` | `off` hides buttons | on |
 | `APP_URL` | Address for keep-alive | Render URL |
 | `COOKIES_FILE` | Cookies file for blocked downloads (e.g. `/etc/secrets/cookies.txt`) | none |
@@ -27,6 +29,7 @@ WhatsApp bot by Arnold Adez.
 
 ## Commands
 - `.menu` (picture + Browse Categories list), `.menu2` (full text list)
+- `.antilink on|off` — delete links in a group (admins/owner)
 - `.prefix <new>` — change the prefix (owner)
 - `.gcpresence off|online|offline|typing|recording` — group presence (owner)
 - `.play <song>`, `.video <name>`, `.tiktok <link>` — downloads

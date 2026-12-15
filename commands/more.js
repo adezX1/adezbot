@@ -87,7 +87,7 @@ module.exports = {
     const v = (c.args[0] || '').toLowerCase();
     if (!['public', 'private'].includes(v)) return [`Mode: ${c.settings.mode}`, 'Use: .mode public / .mode private'];
     c.settings.mode = v;
-    return [`Mode changed to ${v} ✅`, 'Resets to the MODE setting after a restart'];
+    return { notify: { title: 'SETTINGS UPDATED', message: `Mode changed to ${v} ✅\nResets to the MODE setting after a restart` } };
   },
   block: async (c) => { ownerOnly(c); const t = target(c); if (!t) throw new Error('Reply, mention or type a number'); await c.sock.updateBlockStatus(t, 'block'); return ['Blocked ✅']; },
   unblock: async (c) => { ownerOnly(c); const t = target(c); if (!t) throw new Error('Reply, mention or type a number'); await c.sock.updateBlockStatus(t, 'unblock'); return ['Unblocked ✅']; },

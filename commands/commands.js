@@ -30,7 +30,7 @@ const table = (title, list) => [`*${title}*`, ...list.map((c, i) => `${i + 1}. $
 
 const GROUPS = {
   GENERAL: ['menu', 'menu2', 'fullmenu', 'ping', 'alive', 'runtime', 'owner'],
-  GROUP: ['meta', 'addmetaai', 'removemetaai', 'add', 'kick', 'promote', 'demote', 'mute', 'unmute', 'close', 'open', 'link', 'revoke', 'tagall', 'hidetag', 'listonline', 'groupinfo', 'groupname', 'gcdesc', 'del', 'poll', 'disap1', 'disap7', 'disap90', 'disapoff', 'approveall', 'rejectall', 'creategc'],
+  GROUP: ['meta', 'addmetaai', 'removemetaai', 'add', 'kick', 'promote', 'demote', 'mute', 'unmute', 'close', 'open', 'link', 'revoke', 'tagall', 'hidetag', 'listonline', 'groupinfo', 'groupname', 'gcdesc', 'del', 'poll', 'disap1', 'disap7', 'disap90', 'disapoff', 'approveall', 'rejectall', 'creategc', 'antilink'],
   DOWNLOAD: ['play', 'video', 'yts', 'download', 'ytmp3', 'ytmp4', 'tiktok', 'tikaudio', 'igdl', 'fbdl', 'twtdl', 'soundcloud', 'bilibili', 'douyin', 'pinterest', 'threads', 'reddit', 'vimeo', 'aio', 'gitclone', 'npmdl', 'spotify', 'apk', 'mediafire', 'gdrive'],
   AI: ['ai', 'google', 'quote', 'waifu'],
   TOOLS: ['sticker', 'toimg', 'carbon', 'upload', 'calc', 'jid', 'time', 'dice', 'flip', 'password', 'base64', 'unbase64', 'sha256', 'reverse', 'upper', 'lower', 'length', 'random', 'pick'],
@@ -59,7 +59,7 @@ async function menu({ sock, m, prefix, owner }, view) {
   const total = Object.keys(commands).length;
   const mentions = [`${num(user)}@${user.split('@')[1]}`];
   const quoted = quoteCard(m, owner);
-  const tableOf = (t) => table(t, GROUPS[t].map((c) => prefix + c));
+  const tableOf = (t) => [`╭────「 ${t} 」───`, '│◦➛╭───────────────', ...GROUPS[t].map((c, i) => `│◦➛ ${i + 1}. ${prefix}${c}`), '│◦➛╰─────────────', '╰──────────────'].join('\n');
   const cats = Object.keys(GROUPS);
   const header = [`👋 Hey, @${num(user)}`, '', `╭───〔 *${BRAND}* 〕──────┈`, `│✷│▸ *TOTAL PLUGINS*: ${total}`, '╰──────────────────┈⊷'].join('\n');
   const footer = 'ᴡʜᴀᴛꜱᴀᴘᴘ ʙᴏᴛ ʙʏ ᴀᴅᴇᴢ xᴍᴅ';

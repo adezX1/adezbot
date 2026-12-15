@@ -6,6 +6,10 @@ const pino = require('pino');
 const { commands, trackPresence, menuButtons } = require('./commands/commands');
 const { tapped, sendWithButtons } = require('./commands/buttons');
 const { quoteCard } = require('./commands/style');
+const { notify } = require('./commands/notify');
+
+// Group commands whose plain result is shown as a notification card
+const GROUP_NOTICE = new Set(['mute', 'unmute', 'close', 'open', 'groupname', 'gcdesc', 'disap1', 'disap7', 'disap90', 'disapoff']);
 
 const prefs = require('./commands/settings');
 
@@ -33,6 +37,8 @@ function loadSession() {
 }
 
 let announced = false;
+let lastDrop = null;
+let lastNotice = 0;
 let online = false;
 
 async function start() {
@@ -56,15 +62,20 @@ async function start() {
         announced = true;
         await new Promise((r) => setTimeout(r, 5000));
         const self = `${sock.user.id.split(':')[0].split('@')[0]}@s.whatsapp.net`;
-        await sendWithButtons(sock, self, {
-          text: ['𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© 𝐂𝐎𝐍𝐍𝐄𝐂𝐓𝐄𝐃✦', '', '𝐎𝐖𝐍𝐄𝐑: Arnold Adez', `𝐏𝐑𝐄𝐅𝐈𝐗: ${settings.prefix}`, `𝐌𝐎𝐃𝐄: ${settings.mode}`].join('\n'),
-          buttons: [['📜 Menu', `${settings.prefix}menu`], ['🏓 Ping', `${settings.prefix}ping`], ['👤 Owner', `${settings.prefix}owner`]],
-        }).catch((e) => { announced = false; console.error('Alert failed:', e.message); });
+        await notify(sock, self, { title: 'BOT CONNECTED', message: ['𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© 𝐂𝐎𝐍𝐍𝐄𝐂𝐓𝐄𝐃✦', '', '𝐎𝐖𝐍𝐄𝐑: Arnold Adez', `𝐏𝐑𝐄𝐅𝐈𝐗: ${settings.prefix}`, `𝐌𝐎𝐃𝐄: ${settings.mode}`].join('\n'), owner: OWNER }).catch((e) => { announced = false; console.error('Alert failed:', e.message); });
+      } else if (lastDrop && Date.now() - lastNotice > 120000) {
+        // A notice cannot be sent while offline, so the drop is reported once the bot is back
+        lastNotice = Date.now();
+        const self = `${sock.user.id.split(':')[0].split('@')[0]}@s.whatsapp.net`;
+        const when = new Date(lastDrop.at).toLocaleTimeString('en-GB', { timeZone: 'Africa/Nairobi' });
+        await notify(sock, self, { title: 'BOT DISCONNECTED', message: `Connection lost at ${when} (code ${lastDrop.code}).\nReconnected ✅`, owner: OWNER }).catch((e) => console.error('Notify failed:', e.message));
+        lastDrop = null;
       }
     } else if (connection === 'close') {
       if (lastDisconnect?.error?.output?.statusCode === DisconnectReason.loggedOut) {
         console.error('Logged out. Pair again and update SESSION.');
       } else {
+        lastDrop = lastDrop || { code: lastDisconnect?.error?.output?.statusCode ?? 'unknown', at: Date.now() };
         // 440 = another copy is using this session: wait longer so they do not keep kicking each other
         const wait = lastDisconnect?.error?.output?.statusCode === 440 ? 30000 : 3000;
         setTimeout(() => start().catch(console.error), wait);
@@ -102,8 +113,14 @@ async function start() {
         else { lines = [`❌ ${e.message}`]; emoji = '❌'; }
       }
       if (name === 'mode') prefs.save();
+      if (Array.isArray(lines) && GROUP_NOTICE.has(name) && emoji === '✅') lines = { notify: { title: 'GROUP SETTINGS UPDATED', message: lines.join('\n') } };
       await react(emoji);
-      if (lines) await sock.sendMessage(m.key.remoteJid, { text: typeof lines === 'string' ? lines : box(lines, name) }, { quoted: m }).catch(console.error);
+      if (lines?.notify) {
+        await notify(sock, m.key.remoteJid, { ...lines.notify, owner: OWNER }).catch(async (e) => {
+          console.error('Notify failed:', e.message);
+          await sock.sendMessage(m.key.remoteJid, { text: box([lines.notify.message], lines.notify.title) }, { quoted: m }).catch(console.error);
+        });
+      } else if (lines) await sock.sendMessage(m.key.remoteJid, { text: typeof lines === 'string' ? lines : box(lines, name) }, { quoted: m }).catch(console.error);
     }
   });
 }
