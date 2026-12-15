@@ -1,5 +1,6 @@
 const { execFile } = require('child_process');
 const fs = require('fs/promises');
+const fsSync = require('fs');
 const os = require('os');
 const path = require('path');
 
@@ -30,11 +31,38 @@ function checkUrl(value, site) {
   return u.href;
 }
 
+
+// Cookies for YouTube's bot check. Give ONE of:
+//   COOKIES_B64   base64 of cookies.txt (works on any host)
+//   COOKIES_FILE  path to cookies.txt (e.g. /etc/secrets/cookies.txt on Render)
+// yt-dlp rewrites the cookie file and Render secret files are read-only,
+// so we always work from a writable copy in the temp folder.
+const COOKIES_PATH = (() => {
+  try {
+    const dest = path.join(os.tmpdir(), 'yt-cookies.txt');
+    if (process.env.COOKIES_B64) fsSync.writeFileSync(dest, Buffer.from(process.env.COOKIES_B64, 'base64'));
+    else if (process.env.COOKIES_FILE) fsSync.copyFileSync(process.env.COOKIES_FILE, dest);
+    else return null;
+    console.log('yt-dlp cookies loaded');
+    return dest;
+  } catch (e) {
+    console.error('yt-dlp cookies not loaded:', e.message);
+    return null;
+  }
+})();
+
 const run = (args) => new Promise((resolve, reject) => {
-  execFile('yt-dlp', ['--js-runtimes', 'node', '--no-playlist', '--no-warnings', ...(process.env.COOKIES_FILE ? ['--cookies', process.env.COOKIES_FILE] : []), ...args], { timeout: 180000, maxBuffer: 5 * 1024 * 1024 }, (err, out, stderr) => {
+  execFile('yt-dlp', ['--js-runtimes', 'node', '--no-playlist', '--no-warnings', ...(COOKIES_PATH ? ['--cookies', COOKIES_PATH] : []), ...args], { timeout: 180000, maxBuffer: 5 * 1024 * 1024 }, (err, out, stderr) => {
     if (!err) return resolve(out);
-    console.error('yt-dlp:', String(stderr || err.message).slice(-500));
-    reject(new Error('Download failed. Try another link or song'));
+    const text = String(stderr || err.message);
+    console.error('yt-dlp:', text.slice(-500));
+    if (/confirm you.re not a bot|Sign in to confirm/i.test(text)) {
+      reject(new Error(COOKIES_PATH
+        ? 'YouTube blocked the server and the cookies look expired. Owner: re-export cookies.txt'
+        : 'YouTube blocked the server. Owner: add YouTube cookies (COOKIES_B64 or COOKIES_FILE)'));
+    } else {
+      reject(new Error('Download failed. Try another link or song'));
+    }
   });
 });
 
@@ -124,3 +152,4 @@ async function npmdl(c, name) {
 }
 
 module.exports = { download, search, checkUrl, gitclone, npmdl };
+                     
