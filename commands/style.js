@@ -3,6 +3,8 @@ const crypto = require('crypto');
 
 const OWNER_NAME = 'Arnold Adez';
 const BRAND = 'ADEZ XMD';
+// Name shown on the quoted contact card above every reply (change with the QUOTE_NAME variable)
+const QUOTE_NAME = process.env.QUOTE_NAME || BRAND;
 
 // vCard with WhatsApp business fields, so WhatsApp can show "Business account", Message and View business
 const vcard = (owner) => [
@@ -23,7 +25,7 @@ function quoteCard(m, owner) {
   return {
     card: true,
     key: { remoteJid: m.key.remoteJid, fromMe: false, participant: `${owner}@s.whatsapp.net`, id: `ADEZ${crypto.randomBytes(8).toString('hex').toUpperCase()}` },
-    message: { contactMessage: { displayName: OWNER_NAME, vcard: vcard(owner) } },
+    message: { contactMessage: { displayName: QUOTE_NAME, vcard: vcard(owner).replace(`FN:${OWNER_NAME}`, `FN:${QUOTE_NAME}`) } },
   };
 }
 

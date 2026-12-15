@@ -16,6 +16,7 @@ WhatsApp bot by Arnold Adez.
 | `SUDO` | Extra owner numbers, comma separated | none |
 | `PREFIX` | Command prefix | `.` |
 | `MODE` | `private` or `public` | `private` |
+| `QUOTE_NAME` | Name on the contact card quoted above every reply | `ADEZ XMD` |
 | `BUTTONS` | `off` hides buttons | on |
 | `APP_URL` | Address for keep-alive | Render URL |
 | `COOKIES_FILE` | Cookies file for blocked downloads (e.g. `/etc/secrets/cookies.txt`) | none |
@@ -25,7 +26,7 @@ WhatsApp bot by Arnold Adez.
 \*Set one of the two. Never share it or commit it to GitHub.
 
 ## Commands
-- `.menu` (picture + Browse Categories list), `.menu2` (full text list), `.menu3` (tap buttons)
+- `.menu` (picture + Browse Categories list), `.menu2` (full text list)
 - `.prefix <new>` — change the prefix (owner)
 - `.gcpresence off|online|offline|typing|recording` — group presence (owner)
 - `.play <song>`, `.video <name>`, `.tiktok <link>` — downloads
