@@ -6,15 +6,16 @@ const pino = require('pino');
 const { commands, trackPresence, menuButtons } = require('./commands/commands');
 const { tapped, sendWithButtons } = require('./commands/buttons');
 
+const prefs = require('./commands/settings');
+
 const OWNER = process.env.OWNER_NUMBER || '254111783552';
 const PREFIX = process.env.PREFIX || '.';
 const MODE = process.env.MODE || 'private';
-const settings = { mode: MODE };
+const { settings } = prefs;
 const AUTH = path.join(__dirname, 'session');
 
 const box = (lines, title = '𝐚𝐝𝐞𝐳 𝐛𝐨𝐭') => {
-  const body = lines.join('\n').split('\n').map((l) => `│ ${l}`).join('\n');
-  return `╭─❏ 「 ${title.toUpperCase()} 」\n│\n${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀𝐃𝐄𝐙 𝐓𝐄𝐂𝐇`;
+  return `*${title.toUpperCase()}*\n\n${lines.join('\n')}`;
 };
 
 // Accepts SESSION_ID (ADEZ~...) or SESSION (KLINETON;;;... / ADEZ;;;...)
@@ -40,6 +41,7 @@ async function start() {
   const sock = makeWASocket({ version, auth: state, logger: pino({ level: 'silent' }), markOnlineOnConnect: false });
   sock.ev.on('creds.update', saveCreds);
   trackPresence(sock);
+  sock.ev.on('call', (calls) => prefs.call(sock, calls).catch(console.error));
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
     if (connection) console.log('Connection:', connection, connection === 'close' ? `code ${lastDisconnect?.error?.output?.statusCode} ${lastDisconnect?.error?.message || ''}` : '');
@@ -50,8 +52,8 @@ async function start() {
         const self = `${sock.user.id.split(':')[0].split('@')[0]}@s.whatsapp.net`;
         await sendWithButtons(sock, self, {
           image: fs.readFileSync(path.join(__dirname, 'commands', 'bot.jpg')),
-          text: box(['Status: CONNECTED ✅', `Mode: ${MODE}`, `Prefix: ${PREFIX}`], 'Connected'),
-          buttons: [['📜 Menu', `${PREFIX}menu`], ['🏓 Ping', `${PREFIX}ping`], ['👤 Owner', `${PREFIX}owner`]],
+          text: ['𝐀𝐃𝐄𝐙 𝐁𝐎𝐓 𝐂𝐎𝐍𝐍𝐄𝐂𝐓𝐄𝐃✦', '', '𝐎𝐖𝐍𝐄𝐑: Arnold Adez', `𝐏𝐑𝐄𝐅𝐈𝐗: ${PREFIX}`, `𝐌𝐎𝐃𝐄: ${settings.mode}`].join('\n'),
+          buttons: [['📜 Menu', 'menu'], ['🔒 Mode', 'mode'], ['⚙️ Settings', 'settings'], ['🏓 Ping', 'ping'], ['✅ Alive', 'alive'], ['👤 Owner', 'owner']].map(([label, cmd]) => [label, `${PREFIX}${cmd}`]),
         }).catch(console.error);
       }
     } else if (connection === 'close') {
@@ -68,6 +70,8 @@ async function start() {
       // Own commands can arrive as 'append'; only accept recent ones so history is not replayed
       const recent = Date.now() / 1000 - Number(m.messageTimestamp) < 60;
       if (type !== 'notify' && !(m.key.fromMe && recent)) continue;
+      if (type === 'notify') await prefs.auto(sock, m).catch(console.error);
+      if (m.key.remoteJid === 'status@broadcast') continue;
       // Unwrap disappearing messages
       if (m.message?.ephemeralMessage) m.message = m.message.ephemeralMessage.message;
       const text = tapped(m.message) || m.message?.conversation || m.message?.extendedTextMessage?.text || m.message?.imageMessage?.caption || m.message?.videoMessage?.caption || '';
@@ -89,6 +93,7 @@ async function start() {
         lines = [`❌ ${e.message}`];
         emoji = '❌';
       }
+      if (name === 'mode') prefs.save();
       await react(emoji);
       if (lines) await sock.sendMessage(m.key.remoteJid, { text: box(lines, name) }, { quoted: m }).catch(console.error);
     }

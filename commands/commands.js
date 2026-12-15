@@ -3,6 +3,7 @@ const path = require('path');
 const { num, ids, groupInfo } = require('./lib');
 const metaCommand = require('./meta');
 const dev = require('./dev');
+const prefs = require('./settings');
 const { download, search } = require('./download');
 const extra = require('./extra');
 const more = require('./more');
@@ -23,7 +24,7 @@ async function adminGroup({ sock, m, isOwner }, needBot) {
   return g;
 }
 
-const table = (title, list) => [`╭────「 ${title} 」───┈⊷`, '│◦➛╭───────────────', ...list.map((c, i) => `│◦➛ ${i + 1}. ${c}`), '│◦➛╰─────────────', '╰──────────────┈⊷'].join('\n');
+const table = (title, list) => [`*${title}*`, ...list.map((c, i) => `${i + 1}. ${c}`)].join('\n');
 
 const GROUPS = {
   GENERAL: ['menu', 'fullmenu', 'ping', 'alive', 'runtime', 'owner'],
@@ -31,10 +32,10 @@ const GROUPS = {
   DOWNLOAD: ['play', 'video', 'yts', 'download', 'ytmp3', 'ytmp4', 'tiktok', 'tikaudio', 'igdl', 'fbdl', 'twtdl', 'soundcloud', 'bilibili', 'douyin', 'pinterest', 'threads', 'reddit', 'vimeo', 'aio', 'gitclone', 'npmdl'],
   TOOLS: ['sticker', 'toimg', 'calc', 'jid', 'time', 'dice', 'flip', 'password', 'base64', 'unbase64', 'sha256', 'reverse', 'upper', 'lower', 'length', 'random', 'pick'],
   DEV: ['ss', 'web', 'source', 'headers', 'dns'],
+  SETTINGS: ['settings', ...prefs.NAMES],
   OWNER: ['restart', 'stats', 'mode', 'block', 'unblock', 'join', 'leave', 'setbio'],
 };
 
-const FOOTER = '> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀𝐃𝐄𝐙 𝐓𝐄𝐂𝐇';
 
 function greeting() {
   const h = Number(new Date().toLocaleString('en-GB', { timeZone: 'Africa/Nairobi', hour: '2-digit', hourCycle: 'h23' }));
@@ -44,19 +45,19 @@ function greeting() {
   return 'Good night';
 }
 
-const menuButtons = (prefix) => [['📜 Full Menu', `${prefix}fullmenu`], ['👥 Group', `${prefix}groupmenu`], ['🎬 Download', `${prefix}downloadmenu`], ['🔧 Tools', `${prefix}toolsmenu`], ['💻 Dev', `${prefix}devmenu`]];
+const menuButtons = (prefix) => [['📜 Full Menu', `${prefix}fullmenu`], ['👥 Group', `${prefix}groupmenu`], ['🎬 Download', `${prefix}downloadmenu`], ['🔧 Tools', `${prefix}toolsmenu`], ['🏓 Ping', `${prefix}ping`]];
 
 // view: 'menu' (categories), 'full' (every table) or a category name
 async function menu({ sock, m, prefix, mode }, view) {
   const user = m.key.fromMe ? sock.user.id : m.key.participant || m.key.remoteJid;
   const total = Object.values(GROUPS).flat().length;
-  const head = ['╭─❏ 「 Mᴇɴᴜ 」', '│', `│ ${greeting()}, @${num(user)}`, '│', '│ Bot: 𝐚𝐝𝐞𝐳 𝐛𝐨𝐭', '│ Owner: Arnold Adez', `│ Prefix: ${prefix}`, `│ Mode: ${mode}`, `│ Commands: ${total}`, '╰───────────────'].join('\n');
+  const head = [`${greeting()}, @${num(user)}`, '', 'Bot: 𝐚𝐝𝐞𝐳 𝐛𝐨𝐭', 'Owner: Arnold Adez', `Prefix: ${prefix}`, `Mode: ${mode}`, `Commands: ${total}`].join('\n');
   const tableOf = (t) => table(t, GROUPS[t].map((c) => prefix + c));
   let body;
   if (view === 'menu') body = table('CATEGORIES', [...Object.keys(GROUPS).map((t) => `${prefix}${t.toLowerCase()}menu`), `${prefix}fullmenu`]);
   else if (view === 'full') body = Object.keys(GROUPS).map(tableOf).join('\n\n');
   else body = tableOf(view);
-  const text = `${head}\n\n${body}\n${FOOTER}`;
+  const text = `${head}\n\n${body}`;
   const mentions = [`${num(user)}@${user.split('@')[1]}`];
   const quoted = { quoted: m };
   if (view === 'menu') {
@@ -70,6 +71,7 @@ const commands = {
   ...extra,
   ...more,
   ...dev,
+  ...prefs.commands,
   menu: (c) => menu(c, 'menu'),
   fullmenu: (c) => menu(c, 'full'),
   ...Object.fromEntries(Object.keys(GROUPS).map((t) => [`${t.toLowerCase()}menu`, (c) => menu(c, t)])),
