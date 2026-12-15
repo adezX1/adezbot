@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADEZ XMD status</title>
+<style>
+:root{color-scheme:light;--bg:#eef0fb;--ink:#191c4a;--box:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14163a;--ink:#eef0fb;--box:#23265c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;padding:40px 20px;text-align:center}
+main{max-width:380px;margin:auto;background:var(--box);border-radius:16px;padding:28px 20px}
+#dot{width:72px;height:72px;border-radius:50%;background:#999;margin:20px auto}
+.on{background:#1faa59!important}.off{background:#d93a3a!important}
+</style></head><body><main>
+<h1>𝐀𝐃𝐄𝐙 𝐗𝐌𝐃©</h1>
+<div id="dot" aria-hidden="true"></div>
+<h2 id="state" role="status">Checking…</h2>
+<p id="up"></p>
+</main><script>
+async function check(){
+  const $=id=>document.getElementById(id);
+  try{
+    const d=await (await fetch('/health',{cache:'no-store'})).json();
+    $('dot').className=d.connected?'on':'off';
+    $('state').textContent=d.connected?'Connected':'Not connected to WhatsApp';
+    const m=Math.floor(d.uptime/60);
+    $('up').textContent=`Server up ${Math.floor(m/60)}h ${m%60}m`;
+  }catch{
+    $('dot').className='off';$('state').textContent='Server unreachable';$('up').textContent='';
+  }
+}
+check();setInterval(check,15000);
+</script></body></html>
