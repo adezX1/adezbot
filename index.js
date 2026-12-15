@@ -61,7 +61,9 @@ async function start() {
       if (lastDisconnect?.error?.output?.statusCode === DisconnectReason.loggedOut) {
         console.error('Logged out. Pair again and update SESSION.');
       } else {
-        setTimeout(() => start().catch(console.error), 3000);
+        // 440 = another copy is using this session: wait longer so they do not keep kicking each other
+        const wait = lastDisconnect?.error?.output?.statusCode === 440 ? 30000 : 3000;
+        setTimeout(() => start().catch(console.error), wait);
       }
     }
   });
@@ -127,4 +129,5 @@ process.on('unhandledRejection', (e) => console.error('Unhandled:', e?.message |
 
 loadSession();
 start().catch((e) => { console.error(e); process.exit(1); });
-          
+
+      
