@@ -7,7 +7,9 @@ const prefs = require('./settings');
 const { download, search } = require('./download');
 const extra = require('./extra');
 const more = require('./more');
+const apicmds = require('./apicmds');
 const { sendWithButtons } = require('./buttons');
+const { quoteCard, BRAND } = require('./style');
 
 const presence = new Map();
 
@@ -27,12 +29,13 @@ async function adminGroup({ sock, m, isOwner }, needBot) {
 const table = (title, list) => [`*${title}*`, ...list.map((c, i) => `${i + 1}. ${c}`)].join('\n');
 
 const GROUPS = {
-  GENERAL: ['menu', 'fullmenu', 'ping', 'alive', 'runtime', 'owner'],
+  GENERAL: ['menu', 'menu2', 'menu3', 'fullmenu', 'ping', 'alive', 'runtime', 'owner'],
   GROUP: ['meta', 'addmetaai', 'removemetaai', 'add', 'kick', 'promote', 'demote', 'mute', 'unmute', 'close', 'open', 'link', 'revoke', 'tagall', 'hidetag', 'listonline', 'groupinfo', 'groupname', 'gcdesc', 'del', 'poll', 'disap1', 'disap7', 'disap90', 'disapoff', 'approveall', 'rejectall', 'creategc'],
-  DOWNLOAD: ['play', 'video', 'yts', 'download', 'ytmp3', 'ytmp4', 'tiktok', 'tikaudio', 'igdl', 'fbdl', 'twtdl', 'soundcloud', 'bilibili', 'douyin', 'pinterest', 'threads', 'reddit', 'vimeo', 'aio', 'gitclone', 'npmdl'],
-  TOOLS: ['sticker', 'toimg', 'calc', 'jid', 'time', 'dice', 'flip', 'password', 'base64', 'unbase64', 'sha256', 'reverse', 'upper', 'lower', 'length', 'random', 'pick'],
+  DOWNLOAD: ['play', 'video', 'yts', 'download', 'ytmp3', 'ytmp4', 'tiktok', 'tikaudio', 'igdl', 'fbdl', 'twtdl', 'soundcloud', 'bilibili', 'douyin', 'pinterest', 'threads', 'reddit', 'vimeo', 'aio', 'gitclone', 'npmdl', 'spotify', 'apk', 'mediafire', 'gdrive'],
+  AI: ['ai', 'google', 'quote', 'waifu'],
+  TOOLS: ['sticker', 'toimg', 'carbon', 'upload', 'calc', 'jid', 'time', 'dice', 'flip', 'password', 'base64', 'unbase64', 'sha256', 'reverse', 'upper', 'lower', 'length', 'random', 'pick'],
   DEV: ['ss', 'web', 'source', 'headers', 'dns'],
-  SETTINGS: ['settings', ...prefs.NAMES],
+  SETTINGS: ['settings', 'prefix', 'gcpresence', ...prefs.NAMES],
   OWNER: ['restart', 'stats', 'mode', 'block', 'unblock', 'join', 'leave', 'setbio'],
 };
 
@@ -45,35 +48,50 @@ function greeting() {
   return 'Good night';
 }
 
-const menuButtons = (prefix) => [['📜 Full Menu', `${prefix}fullmenu`], ['👥 Group', `${prefix}groupmenu`], ['🎬 Download', `${prefix}downloadmenu`], ['🔧 Tools', `${prefix}toolsmenu`], ['🏓 Ping', `${prefix}ping`]];
+const menuButtons = (prefix) => [['📜 Full Menu', `${prefix}menu2`], ['👥 Group', `${prefix}groupmenu`], ['🎬 Download', `${prefix}downloadmenu`], ['🔧 Tools', `${prefix}toolsmenu`], ['🏓 Ping', `${prefix}ping`]];
 
-// view: 'menu' (categories), 'full' (every table) or a category name
-async function menu({ sock, m, prefix, mode }, view) {
+const cap = (t) => t[0] + t.slice(1).toLowerCase();
+
+// view: 'menu' (picture + Browse Categories list), 'full' (menu2, every table),
+// 'reply' (menu3, one tap button per category) or a category name
+async function menu({ sock, m, prefix, owner }, view) {
   const user = m.key.fromMe ? sock.user.id : m.key.participant || m.key.remoteJid;
-  const total = Object.values(GROUPS).flat().length;
-  const head = [`${greeting()}, @${num(user)}`, '', 'Bot: 𝐀𝐃𝐄𝐙 𝐗𝐌𝐃©', 'Owner: Arnold Adez', `Prefix: ${prefix}`, `Mode: ${mode}`, `Commands: ${total}`].join('\n');
-  const tableOf = (t) => table(t, GROUPS[t].map((c) => prefix + c));
-  let body;
-  if (view === 'menu') body = table('CATEGORIES', [...Object.keys(GROUPS).map((t) => `${prefix}${t.toLowerCase()}menu`), `${prefix}fullmenu`]);
-  else if (view === 'full') body = Object.keys(GROUPS).map(tableOf).join('\n\n');
-  else body = tableOf(view);
-  const text = `${head}\n\n${body}`;
+  const total = Object.keys(commands).length;
   const mentions = [`${num(user)}@${user.split('@')[1]}`];
-  const quoted = { quoted: m };
+  const quoted = quoteCard(m, owner);
+  const tableOf = (t) => table(t, GROUPS[t].map((c) => prefix + c));
+  const cats = Object.keys(GROUPS);
+  const header = [`👋 Hey, @${num(user)}`, '', `╭───〔 *${BRAND}* 〕──────┈`, `│✷│▸ *TOTAL PLUGINS*: ${total}`, '╰──────────────────┈⊷'].join('\n');
+  const footer = 'ᴡʜᴀᴛꜱᴀᴘᴘ ʙᴏᴛ ʙʏ ᴀᴅᴇᴢ xᴍᴅ';
+
   if (view === 'menu') {
-    await sendWithButtons(sock, m.key.remoteJid, { image: fs.readFileSync(path.join(__dirname, 'bot.jpg')), text, mentions, quoted: m, buttons: menuButtons(prefix) });
-  } else {
-    await sock.sendMessage(m.key.remoteJid, { text, mentions }, quoted);
+    const text = [header, '', 'Tap *Browse Categories* to see commands.', '', 'You can as well use:', `┃ ${prefix}menu2 (Full Text List)`, `┃ ${prefix}menu3 (Interactive Reply Menu)`].join('\n');
+    const rows = [...cats.map((t) => ({ title: `${cap(t)} Menu`, description: `${GROUPS[t].length} commands`, id: `${prefix}${t.toLowerCase()}menu` })), { title: 'Full Menu', description: 'Every command', id: `${prefix}menu2` }];
+    const fallback = `${header}\n\n${table('CATEGORIES', [...cats.map((t) => `${prefix}${t.toLowerCase()}menu`), `${prefix}menu2`])}\n\n${footer}`;
+    return sendWithButtons(sock, m.key.remoteJid, {
+      image: fs.readFileSync(path.join(__dirname, 'bot.jpg')), text, footer, mentions, quoted, fallback,
+      list: { button: 'Tap Here!', sections: [{ title: 'Browse Categories', rows }] },
+    });
   }
+  if (view === 'reply') {
+    const text = [header, '', 'Tap a category to open it.'].join('\n');
+    const fallback = `${header}\n\n${table('CATEGORIES', cats.map((t) => `${prefix}${t.toLowerCase()}menu`))}`;
+    return sendWithButtons(sock, m.key.remoteJid, { text, footer, mentions, quoted, fallback, buttons: cats.map((t) => [`${cap(t)}`, `${prefix}${t.toLowerCase()}menu`]) });
+  }
+  const body = view === 'full' ? cats.map(tableOf).join('\n\n') : tableOf(view);
+  await sock.sendMessage(m.key.remoteJid, { text: `${header}\n\n${body}\n\n${footer}`, mentions }, { quoted });
 }
 
 const commands = {
   ...extra,
   ...more,
+  ...apicmds,
   ...dev,
   ...prefs.commands,
   menu: (c) => menu(c, 'menu'),
+  menu2: (c) => menu(c, 'full'),
   fullmenu: (c) => menu(c, 'full'),
+  menu3: (c) => menu(c, 'reply'),
   ...Object.fromEntries(Object.keys(GROUPS).map((t) => [`${t.toLowerCase()}menu`, (c) => menu(c, t)])),
   ping: ({ m }) => [`Pong! ${Math.max(0, Date.now() - Number(m.messageTimestamp) * 1000)} ms`],
   addmetaai: (c) => meta(c, ['add', ...c.args]),

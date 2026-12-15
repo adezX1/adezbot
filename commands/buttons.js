@@ -1,6 +1,6 @@
 // One message with picture, text and tappable buttons .
 // If WhatsApp or the library refuses it, the caller falls back to picture + text.
-async function sendCard(sock, jid, { image, text, footer = '', buttons, quoted, mentions = [] }) {
+async function sendCard(sock, jid, { image, text, footer = '', buttons = [], list, quoted, mentions = [] }) {
   const { generateWAMessageFromContent, prepareWAMessageMedia } = await import('@whiskeysockets/baileys');
   const header = image
     ? { hasMediaAttachment: true, ...(await prepareWAMessageMedia({ image }, { upload: sock.waUploadToServer })) }
@@ -15,7 +15,10 @@ async function sendCard(sock, jid, { image, text, footer = '', buttons, quoted, 
           footer: { text: footer },
           contextInfo: { mentionedJid: mentions },
           nativeFlowMessage: {
-            buttons: buttons.map(([label, id]) => ({ name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: label, id }) })),
+            buttons: [
+              ...(list ? [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: list.button, sections: list.sections }) }] : []),
+              ...buttons.map(([label, id]) => ({ name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: label, id }) })),
+            ],
           },
         },
       },
@@ -31,8 +34,9 @@ async function sendWithButtons(sock, jid, opts) {
   if (process.env.BUTTONS !== 'off') {
     try { return await sendCard(sock, jid, opts); } catch (e) { console.error('Buttons failed:', e.message); }
   }
-  const plain = { text: opts.text, mentions: opts.mentions };
-  const content = opts.image ? { image: opts.image, caption: opts.text, mentions: opts.mentions } : plain;
+  const text = opts.fallback || opts.text;
+  const plain = { text, mentions: opts.mentions };
+  const content = opts.image ? { image: opts.image, caption: text, mentions: opts.mentions } : plain;
   return sock.sendMessage(jid, content, opts.quoted ? { quoted: opts.quoted } : undefined);
 }
 

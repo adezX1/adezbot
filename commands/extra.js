@@ -1,6 +1,7 @@
 const { execFile } = require('child_process');
 const fs = require('fs/promises');
 const os = require('os');
+const { OWNER_NAME, vcard } = require('./style');
 const path = require('path');
 const { num, groupInfo } = require('./lib');
 
@@ -91,7 +92,9 @@ module.exports = {
   calc,
   alive: () => ['𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© is online ✅', `Uptime: ${uptime()}`],
   runtime: () => [uptime()],
-  owner: ({ owner }) => ['Owner: Arnold Adez', `wa.me/${owner}`],
+  owner: async ({ sock, m, owner }) => {
+    await sock.sendMessage(m.key.remoteJid, { contacts: { displayName: OWNER_NAME, contacts: [{ vcard: vcard(owner) }] } }, { quoted: m });
+  },
   jid: ({ m }) => [m.key.remoteJid],
   time: () => [new Date().toLocaleString('en-KE', { timeZone: 'Africa/Nairobi' })],
   dice: () => [`🎲 ${1 + Math.floor(Math.random() * 6)}`],

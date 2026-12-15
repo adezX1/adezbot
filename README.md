@@ -18,16 +18,26 @@ WhatsApp bot by Arnold Adez.
 | `MODE` | `private` or `public` | `private` |
 | `BUTTONS` | `off` hides buttons | on |
 | `APP_URL` | Address for keep-alive | Render URL |
-| `COOKIES_FILE` | Cookies file for blocked downloads | none |
+| `COOKIES_FILE` | Cookies file for blocked downloads (e.g. `/etc/secrets/cookies.txt`) | none |
+| `COOKIES_B64` | Same cookies, as base64 text | none |
+| `GIFTED_APIKEY` | Your Gifted API key (api.gifted.co.ke). Free test key `gifted` is used if empty | `gifted` |
 
 \*Set one of the two. Never share it or commit it to GitHub.
 
 ## Commands
-- `.menu` / `.fullmenu` — all commands
+- `.menu` (picture + Browse Categories list), `.menu2` (full text list), `.menu3` (tap buttons)
+- `.prefix <new>` — change the prefix (owner)
+- `.gcpresence off|online|offline|typing|recording` — group presence (owner)
 - `.play <song>`, `.video <name>`, `.tiktok <link>` — downloads
+- `.spotify <link>`, `.apk <name>`, `.mediafire <link>`, `.gdrive <link>` — more downloads
+- `.ai <question>`, `.google <query>`, `.quote`, `.waifu` — AI and fun
+- `.carbon <code>`, `.upload` (reply to a file) — tools
 - `.settings`, `.autoviewstatus on|off` — auto settings
 - `.ss <site>`, `.web <site>` — dev tools
 - `.ping`, `.alive` — check the bot
 
 ## Status page
 Open `https://your-bot.onrender.com`.
+
+## Downloads
+YouTube downloads go through Gifted API first (YouTube blocks server IPs), then yt-dlp. TikTok, Instagram, Facebook, X, SoundCloud and Pinterest use yt-dlp first, then the API.

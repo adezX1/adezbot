@@ -5,16 +5,37 @@ const FILE = path.join(__dirname, '..', 'settings.json');
 const NAMES = ['autoviewstatus', 'autolikestatus', 'autoread', 'autotyping', 'autorecording', 'alwaysonline', 'anticall'];
 
 // Defaults come from env vars (AUTOREAD=on); changes made in chat are saved to settings.json
-const settings = { mode: process.env.MODE || 'private' };
+const GC = ['off', 'online', 'offline', 'typing', 'recording'];
+const settings = { mode: process.env.MODE || 'private', prefix: process.env.PREFIX || '.', gcpresence: 'off' };
 for (const n of NAMES) settings[n] = (process.env[n.toUpperCase()] || (n === 'autoviewstatus' ? 'on' : 'off')) === 'on';
 try { Object.assign(settings, JSON.parse(fs.readFileSync(FILE))); } catch {}
 const save = () => fs.writeFileSync(FILE, JSON.stringify(settings));
 
-const show = () => [`mode: ${settings.mode}`, ...NAMES.map((n) => `${n}: ${settings[n] ? 'on' : 'off'}`)];
+const show = () => [`mode: ${settings.mode}`, `prefix: ${settings.prefix}`, `gcpresence: ${settings.gcpresence}`, ...NAMES.map((n) => `${n}: ${settings[n] ? 'on' : 'off'}`)];
 
 const commands = {
   settings: ({ isOwner }) => { if (!isOwner) throw new Error('Owner only'); return show(); },
 };
+commands.prefix = ({ args, isOwner }) => {
+  if (!isOwner) throw new Error('Owner only');
+  const v = (args[0] || '').trim();
+  if (!v) return [`Current prefix: ${settings.prefix}`, `Use: ${settings.prefix}prefix <new prefix>`];
+  if (v.length > 3) throw new Error('Prefix can be at most 3 characters');
+  settings.prefix = v;
+  save();
+  return [`New prefix set to ${v}.`];
+};
+
+// Group presence: what the bot shows in group chats while it is running
+commands.gcpresence = ({ args, isOwner }) => {
+  if (!isOwner) throw new Error('Owner only');
+  const v = (args[0] || '').toLowerCase();
+  if (!GC.includes(v)) return '❌ Invalid value for *gcPresence*.\nUse: `off`, `online`, `offline`, `typing`, or `recording`.';
+  settings.gcpresence = v;
+  save();
+  return `✅ *gcPresence* updated to ✅ ${v}`;
+};
+
 for (const n of NAMES) {
   commands[n] = ({ args, isOwner, prefix }) => {
     if (!isOwner) throw new Error('Owner only');
@@ -39,6 +60,14 @@ async function auto(sock, m) {
     return;
   }
   if (settings.autoread) await sock.readMessages([m.key]);
+  if (jid.endsWith('@g.us') && settings.gcpresence !== 'off') {
+    const type = { online: 'available', offline: 'unavailable', typing: 'composing', recording: 'recording' }[settings.gcpresence];
+    if (type === 'composing' || type === 'recording') {
+      await sock.sendPresenceUpdate(type, jid);
+      setTimeout(() => sock.sendPresenceUpdate('paused', jid).catch(() => {}), 5000);
+    } else await sock.sendPresenceUpdate(type);
+    return;
+  }
   if (settings.alwaysonline) await sock.sendPresenceUpdate('available');
   if (settings.autotyping || settings.autorecording) {
     await sock.sendPresenceUpdate(settings.autorecording ? 'recording' : 'composing', jid);

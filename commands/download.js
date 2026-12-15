@@ -2,6 +2,7 @@ const { execFile } = require('child_process');
 const fs = require('fs/promises');
 const fsSync = require('fs');
 const os = require('os');
+const gifted = require('./gifted');
 const path = require('path');
 
 // Sites each download command accepts (a link is checked before yt-dlp runs)
@@ -83,35 +84,78 @@ const lock = async (fn) => {
 
 const IMAGES = ['.jpg', '.jpeg', '.png', '.webp'];
 
-// Downloads with yt-dlp, one at a time to protect server memory.
+// Which site a link belongs to (a key of SITES), or undefined
+function siteOf(href) {
+  const host = new URL(href).hostname;
+  return Object.keys(SITES).find((s) => SITES[s].some((h) => host === h || host.endsWith(`.${h}`)));
+}
+
+// Gifted API endpoints used when yt-dlp fails on these sites
+const FALLBACK = {
+  tiktok: ['tiktok', 'tiktokdlv2', 'tiktokdlv3', 'tiktokdlv4', 'tiktokdlv5'],
+  instagram: ['instadl', 'instadlv2'],
+  facebook: ['facebook', 'facebookv2', 'facebookv3'],
+  twitter: ['twitterdl', 'twitterdlv2'],
+  soundcloud: ['soundclouddl'],
+  pinterest: ['pinterest', 'pinterestdlv2', 'pinterestdlv3', 'pinterestdlv4'],
+};
+
+async function viaYtDlp(target, type) {
+  let dir;
+  try {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'dl-'));
+    const format = type === 'audio'
+      ? ['-f', 'bestaudio/best', '-x', '--audio-format', 'mp3', '--max-filesize', '20M']
+      : ['-f', 'bv*[height<=480]+ba/b[height<=480]/b', '-S', 'vcodec:h264,acodec:aac', '--merge-output-format', 'mp4', '--max-filesize', '40M'];
+    await run([...format, '-o', path.join(dir, 'file.%(ext)s'), '--', target]);
+    const file = (await fs.readdir(dir))[0];
+    if (!file) throw new Error('No file. It may be too large');
+    const data = await fs.readFile(path.join(dir, file));
+    const ext = path.extname(file).toLowerCase();
+    if (ext === '.mp3') return { audio: data, mimetype: 'audio/mpeg' };
+    if (ext === '.mp4') return { video: data, mimetype: 'video/mp4' };
+    if (IMAGES.includes(ext)) return { image: data };
+    return { document: data, mimetype: 'application/octet-stream', fileName: file };
+  } finally {
+    if (dir) await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+// One download at a time to protect server memory.
+// YouTube goes through Gifted API first (YouTube blocks server IPs), then yt-dlp.
+// Other sites use yt-dlp first, then the API.
 // site: restrict links to one site; searchOk: plain words search YouTube
 async function download({ sock, m }, input, type, { site, searchOk = false } = {}) {
   if (!input) throw new Error(searchOk ? 'Type a song or video name after the command, e.g. .play faded' : 'Put the link after the command, e.g. .tiktok <link>');
   return lock(async () => {
-    let dir;
-    try {
-      let target;
-      if (/^https?:\/\//i.test(input)) target = checkUrl(input, site);
-      else if (searchOk) target = `ytsearch1:${input}`;
-      else throw new Error('Send a link');
-      dir = await fs.mkdtemp(path.join(os.tmpdir(), 'dl-'));
-      const format = type === 'audio'
-        ? ['-f', 'bestaudio/best', '-x', '--audio-format', 'mp3', '--max-filesize', '20M']
-        : ['-f', 'bv*[height<=480]+ba/b[height<=480]/b', '-S', 'vcodec:h264,acodec:aac', '--merge-output-format', 'mp4', '--max-filesize', '40M'];
-      await run([...format, '-o', path.join(dir, 'file.%(ext)s'), '--', target]);
-      const file = (await fs.readdir(dir))[0];
-      if (!file) throw new Error('No file. It may be too large');
-      const data = await fs.readFile(path.join(dir, file));
-      const ext = path.extname(file).toLowerCase();
-      let content;
-      if (ext === '.mp3') content = { audio: data, mimetype: 'audio/mpeg' };
-      else if (ext === '.mp4') content = { video: data, mimetype: 'video/mp4' };
-      else if (IMAGES.includes(ext)) content = { image: data };
-      else content = { document: data, mimetype: 'application/octet-stream', fileName: file };
-      await sock.sendMessage(m.key.remoteJid, content, { quoted: m });
-    } finally {
-      if (dir) await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
+    let target;
+    if (/^https?:\/\//i.test(input)) target = checkUrl(input, site);
+    else if (searchOk) {
+      const [hit] = await search(input, 1).catch(() => []);
+      target = hit ? hit.url : `ytsearch1:${input}`;
+    } else throw new Error('Send a link');
+
+    const kind = target.startsWith('ytsearch') ? null : siteOf(target);
+    let content = null;
+    if (kind === 'youtube') {
+      content = await gifted.youtube(target, type).catch((e) => {
+        if (e.tooBig) throw e;
+        console.error('gifted youtube:', e.message);
+        return null;
+      });
     }
+    if (!content) {
+      try {
+        content = await viaYtDlp(target, type);
+      } catch (e) {
+        if (!FALLBACK[kind]) throw e;
+        content = await gifted.media(FALLBACK[kind], target, type).catch((e2) => {
+          console.error('gifted fallback:', e2.message);
+          throw e;
+        });
+      }
+    }
+    await sock.sendMessage(m.key.remoteJid, content, { quoted: m });
   });
 }
 
@@ -151,5 +195,4 @@ async function npmdl(c, name) {
   await sendDocument(c, data, `${name.replace(/[@/]/g, '_')}-${info.version}.tgz`, 'application/gzip');
 }
 
-module.exports = { download, search, checkUrl, gitclone, npmdl };
-                     
+module.exports = { download, search, checkUrl, gitclone, npmdl, lock };

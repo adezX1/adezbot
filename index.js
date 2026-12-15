@@ -5,11 +5,11 @@ const zlib = require('zlib');
 const pino = require('pino');
 const { commands, trackPresence, menuButtons } = require('./commands/commands');
 const { tapped, sendWithButtons } = require('./commands/buttons');
+const { quoteCard } = require('./commands/style');
 
 const prefs = require('./commands/settings');
 
 const OWNER = process.env.OWNER_NUMBER || '254111783552';
-const PREFIX = process.env.PREFIX || '.';
 const MODE = process.env.MODE || 'private';
 const { settings } = prefs;
 const AUTH = path.join(__dirname, 'session');
@@ -42,6 +42,9 @@ async function start() {
   const sock = makeWASocket({ version, auth: state, logger: pino({ level: 'silent' }), markOnlineOnConnect: false });
   sock.ev.on('creds.update', saveCreds);
   trackPresence(sock);
+  // Every reply that quotes a message quotes the Arnold Adez contact card instead
+  const rawSend = sock.sendMessage.bind(sock);
+  sock.sendMessage = (jid, content, opts) => rawSend(jid, content, opts?.quoted?.key && !opts.quoted.card ? { ...opts, quoted: quoteCard(opts.quoted, OWNER) } : opts);
   sock.ev.on('call', (calls) => prefs.call(sock, calls).catch(console.error));
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
@@ -54,8 +57,8 @@ async function start() {
         await new Promise((r) => setTimeout(r, 5000));
         const self = `${sock.user.id.split(':')[0].split('@')[0]}@s.whatsapp.net`;
         await sendWithButtons(sock, self, {
-          text: ['𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© 𝐂𝐎𝐍𝐍𝐄𝐂𝐓𝐄𝐃✦', '', '𝐎𝐖𝐍𝐄𝐑: Arnold Adez', `𝐏𝐑𝐄𝐅𝐈𝐗: ${PREFIX}`, `𝐌𝐎𝐃𝐄: ${settings.mode}`].join('\n'),
-          buttons: [['📜 Menu', `${PREFIX}menu`], ['🏓 Ping', `${PREFIX}ping`], ['👤 Owner', `${PREFIX}owner`]],
+          text: ['𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© 𝐂𝐎𝐍𝐍𝐄𝐂𝐓𝐄𝐃✦', '', '𝐎𝐖𝐍𝐄𝐑: Arnold Adez', `𝐏𝐑𝐄𝐅𝐈𝐗: ${settings.prefix}`, `𝐌𝐎𝐃𝐄: ${settings.mode}`].join('\n'),
+          buttons: [['📜 Menu', `${settings.prefix}menu`], ['🏓 Ping', `${settings.prefix}ping`], ['👤 Owner', `${settings.prefix}owner`]],
         }).catch((e) => { announced = false; console.error('Alert failed:', e.message); });
       }
     } else if (connection === 'close') {
@@ -79,6 +82,7 @@ async function start() {
       // Unwrap disappearing messages
       if (m.message?.ephemeralMessage) m.message = m.message.ephemeralMessage.message;
       const text = tapped(m.message) || m.message?.conversation || m.message?.extendedTextMessage?.text || m.message?.imageMessage?.caption || m.message?.videoMessage?.caption || '';
+      const PREFIX = settings.prefix;
       if (!text.startsWith(PREFIX)) continue;
       const [first, ...args] = text.slice(PREFIX.length).trim().split(/\s+/);
       const sender = [m.key.participant, m.key.participantPn, m.key.participantAlt, m.key.remoteJid, m.key.remoteJidAlt, m.key.senderPn].filter(Boolean).map((j) => j.endsWith('@g.us') ? '' : j.split('@')[0].split(':')[0]);
@@ -94,12 +98,12 @@ async function start() {
         lines = await commands[name]({ sock, m, args, owner: OWNER, isOwner, prefix: PREFIX, mode: settings.mode, settings });
       } catch (e) {
         console.error(name, e.message);
-        lines = [`❌ ${e.message}`];
-        emoji = '❌';
+        if (e.message === 'Owner only') lines = 'Command meant for owners only.';
+        else { lines = [`❌ ${e.message}`]; emoji = '❌'; }
       }
       if (name === 'mode') prefs.save();
       await react(emoji);
-      if (lines) await sock.sendMessage(m.key.remoteJid, { text: box(lines, name) }, { quoted: m }).catch(console.error);
+      if (lines) await sock.sendMessage(m.key.remoteJid, { text: typeof lines === 'string' ? lines : box(lines, name) }, { quoted: m }).catch(console.error);
     }
   });
 }
