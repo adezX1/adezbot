@@ -54,9 +54,8 @@ async function start() {
         await new Promise((r) => setTimeout(r, 5000));
         const self = `${sock.user.id.split(':')[0].split('@')[0]}@s.whatsapp.net`;
         await sendWithButtons(sock, self, {
-          image: fs.readFileSync(path.join(__dirname, 'commands', 'bot.jpg')),
           text: ['𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© 𝐂𝐎𝐍𝐍𝐄𝐂𝐓𝐄𝐃✦', '', '𝐎𝐖𝐍𝐄𝐑: Arnold Adez', `𝐏𝐑𝐄𝐅𝐈𝐗: ${PREFIX}`, `𝐌𝐎𝐃𝐄: ${settings.mode}`].join('\n'),
-          buttons: [['📜 Menu', 'menu'], ['🔒 Mode', 'mode'], ['⚙️ Settings', 'settings'], ['🏓 Ping', 'ping'], ['✅ Alive', 'alive'], ['👤 Owner', 'owner']].map(([label, cmd]) => [label, `${PREFIX}${cmd}`]),
+          buttons: [['📜 Menu', `${PREFIX}menu`], ['🏓 Ping', `${PREFIX}ping`], ['👤 Owner', `${PREFIX}owner`]],
         }).catch((e) => { announced = false; console.error('Alert failed:', e.message); });
       }
     } else if (connection === 'close') {
@@ -133,4 +132,4 @@ process.on('unhandledRejection', (e) => console.error('Unhandled:', e?.message |
 loadSession();
 start().catch((e) => { console.error(e); process.exit(1); });
 
-    
+                 
