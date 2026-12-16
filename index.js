@@ -23,6 +23,8 @@ const { notify } = require('./commands/notify');
 const GROUP_NOTICE = new Set(['mute', 'unmute', 'close', 'open', 'groupname', 'gcdesc', 'disap1', 'disap7', 'disap90', 'disapoff']);
 
 const prefs = require('./commands/settings');
+const wendy = require('./commands/wendy');
+const { GROUPS } = require('./commands/commands');
 
 const OWNER = process.env.OWNER_NUMBER || '254111783552';
 const MODE = process.env.MODE || 'private';
@@ -105,7 +107,11 @@ async function start() {
       if (m.message?.ephemeralMessage) m.message = m.message.ephemeralMessage.message;
       const text = tapped(m.message) || m.message?.conversation || m.message?.extendedTextMessage?.text || m.message?.imageMessage?.caption || m.message?.videoMessage?.caption || '';
       const PREFIX = settings.prefix;
-      if (!text.startsWith(PREFIX)) continue;
+      if (!text.startsWith(PREFIX)) {
+        // Auto reply follows the bot mode: in private mode only the owner gets answers
+        if (type === 'notify' && (settings.mode !== 'private')) await wendy.chat(commands, { sock, m, owner: OWNER, isOwner: false, prefix: PREFIX, mode: settings.mode, settings }, text).catch((e) => console.error('AI:', e.message));
+        continue;
+      }
       const [first, ...args] = text.slice(PREFIX.length).trim().split(/\s+/);
       const sender = [m.key.participant, m.key.participantPn, m.key.participantAlt, m.key.remoteJid, m.key.remoteJidAlt, m.key.senderPn].filter(Boolean).map((j) => j.endsWith('@g.us') ? '' : j.split('@')[0].split(':')[0]);
       const isOwner = !!m.key.fromMe || sender.some((n) => n && [OWNER, ...(process.env.SUDO || '').split(',')].includes(n));
@@ -123,6 +129,7 @@ async function start() {
         if (e.message === 'Owner only') lines = 'Command meant for owners only.';
         else { lines = [`❌ ${e.message}`]; emoji = '❌'; }
       }
+      if (lines === wendy.HANDLED) continue;
       if (name === 'mode') prefs.save();
       if (Array.isArray(lines) && GROUP_NOTICE.has(name) && emoji === '✅') lines = { notify: { title: 'GROUP SETTINGS UPDATED', message: lines.join('\n') } };
       await react(emoji);
@@ -162,6 +169,9 @@ else console.log('Keep alive off: set APP_URL (Heroku: set HEROKU_APP_NAME)');
 process.on('unhandledRejection', (e) => console.error('Unhandled:', e?.message || e));
 
 loadSession();
-start().catch((e) => { console.error(e); process.exit(1); });
+wendy.load(commands, GROUPS)
+  .catch((e) => console.error('Plugin import failed:', e.message))
+  .then(start)
+  .catch((e) => { console.error(e); process.exit(1); });
 
 

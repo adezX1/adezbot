@@ -51,4 +51,4 @@ const commands = {
   ...Object.fromEntries(Object.keys(GROUPS).map((t) => [`${t.toLowerCase()}menu`, (c) => menu(c, t)])),
 };
 
-module.exports = { commands, trackPresence };
+module.exports = { commands, trackPresence, GROUPS };
