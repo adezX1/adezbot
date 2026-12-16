@@ -7,7 +7,6 @@
     "OWNER_NUMBER": { "description": "Owner number with country code", "value": "254111783552" },
     "PREFIX": { "value": "." },
     "MODE": { "value": "private" },
-    "GIFTED_APIKEY": { "description": "Gifted API key (optional, 'gifted' is the free test key)", "value": "gifted", "required": false },
     "HEROKU_APP_NAME": { "description": "Same as the app name above, used for keep-alive", "required": false }
   }
 }

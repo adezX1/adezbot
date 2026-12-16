@@ -22,16 +22,8 @@ Designed to provide a smarter, faster and more enjoyable WhatsApp experience.
 ✨ FEATURES
 
 - ⚡ Fast command execution
-- 🤖 AI-powered assistance
-- 🎵 Music downloads
-- 🎬 Video downloads
-- 📸 Sticker creation
-- 👥 Group administration
-- 🛡️ Anti-link protection
-- 🎮 Entertainment commands
-- 🌐 Web utilities
+- 👑 Owner controls
 - 🔄 Multi-device support
-- 🧩 72 Parapanda plugins
 - 📋 Automatic command menus
 
 📱 PAIR YOUR WHATSAPP
@@ -89,7 +81,7 @@ pkg update && pkg upgrade -y
 
 Step 3: Install dependencies
 
-pkg install nodejs-lts git ffmpeg nano -y
+pkg install nodejs-lts git nano -y
 
 Step 4: Clone ADEZ XMD
 
@@ -115,8 +107,6 @@ OWNER_NUMBER=254XXXXXXXXX
 PREFIX=.
 MODE=private
 QUOTE_NAME=ADEZ XMD
-PREFER_PARAPANDA=on
-GIFTED_APIKEY=YOUR_API_KEY
 
 Save your file.
 
@@ -166,8 +156,6 @@ PREFIX=.
 MODE=private
 QUOTE_NAME=ADEZ XMD
 NOTIFY_NAME=adezX
-PREFER_PARAPANDA=on
-GIFTED_APIKEY=YOUR_API_KEY
 
 You can also configure:
 
@@ -232,10 +220,6 @@ heroku config:set MODE=private -a YOUR_APP_NAME
 
 heroku config:set QUOTE_NAME="ADEZ XMD" -a YOUR_APP_NAME
 
-heroku config:set PREFER_PARAPANDA=on -a YOUR_APP_NAME
-
-heroku config:set GIFTED_APIKEY=YOUR_API_KEY -a YOUR_APP_NAME
-
 heroku config:set HEROKU_APP_NAME=YOUR_APP_NAME -a YOUR_APP_NAME
 
 Step 8: Connect the repository
@@ -288,8 +272,6 @@ OWNER_NUMBER=254XXXXXXXXX
 PREFIX=.
 MODE=private
 QUOTE_NAME=ADEZ XMD
-PREFER_PARAPANDA=on
-GIFTED_APIKEY=YOUR_API_KEY
 
 Step 6: Deploy
 
@@ -312,7 +294,7 @@ sudo apt update && sudo apt upgrade -y
 
 Step 2: Install dependencies
 
-sudo apt install git curl ffmpeg -y
+sudo apt install git curl -y
 
 Install Node.js 20 or later using an appropriate Node.js installation method.
 
@@ -373,7 +355,6 @@ npm start
 8. Start your server.
 9. Check the console for connection errors.
 
-For sticker and image conversion, ensure FFmpeg is installed.
 
 </details>---
 
@@ -391,13 +372,9 @@ Variable| Description| Default
 "QUOTE_NAME"| Name displayed on quoted replies| "ADEZ XMD"
 "NOTIFY_NAME"| Notification name| "adezX"
 "NOTIFY_LINK"| Notification destination| Configurable
-"BUTTONS"| Parapanda buttons| "on"
+"BUTTONS"| Menu buttons| "on"
 "APP_URL"| Public application URL| Configurable
-"GIFTED_APIKEY"| Gifted API key| "gifted"
-"GIFTED_API_KEY"| Alternative Gifted API key| Supported
-"PREFER_PARAPANDA"| Prefer Parapanda duplicate commands| "off"
 "HEROKU_APP_NAME"| Heroku application name| None
-"API_KEYS"| Gemini keys for OCR| None
 
 Set either "SESSION_ID" or "SESSION", using the credentials provided by the pairing service.
 
@@ -411,8 +388,6 @@ QUOTE_NAME=ADEZ XMD
 NOTIFY_NAME=adezX
 NOTIFY_LINK=https://whatsapp.com/channel/YOUR_CHANNEL
 BUTTONS=on
-PREFER_PARAPANDA=on
-GIFTED_APIKEY=YOUR_GIFTED_API_KEY
 
 Never publish your session ID or API keys in a public repository.
 
@@ -420,69 +395,11 @@ Never publish your session ID or API keys in a public repository.
 
 📋 COMMAND MENU
 
-Command| Description
-".menu"| Main menu
-".menu2"| Full command list
-".help"| Command help
-".ping"| Check bot speed
-".alive"| Check bot status
-".play"| Music downloader
-".video"| Video downloader
-".tiktok"| TikTok downloader
-".spotify"| Spotify downloader
-".apk"| APK search
-".mediafire"| MediaFire downloader
-".gdrive"| Google Drive downloader
-".ai"| AI assistant
-".google"| Google search
-".quote"| Random quote
-".waifu"| Waifu command
-".sticker"| Create stickers
-".toimg"| Convert sticker to image
-".antilink"| Group link protection
-".prefix"| Change command prefix
-".promote"| Promote group member
-".demote"| Demote group member
-".hidetag"| Hidden group tag
-".tagall"| Tag all members
-".leave"| Leave group
-".revoke"| Reset group invite link
-".settings"| Bot settings
-".autoviewstatus"| Automatic status viewing
-".gcpresence"| Manage group presence
-".carbon"| Code image generator
-".upload"| Upload a file
-".ss"| Website screenshot
-".web"| Website utility
+General: .menu .ping .alive .runtime .owner .generalmenu
 
-More commands are available through ".menu2".
+Group: .meta .addmetaai .removemetaai .add .kick .promote .demote .mute .unmute .close .open .link .revoke .tagall .hidetag .listonline .groupinfo .groupname .gcdesc .del .poll .disap1 .disap7 .disap90 .disapoff .approveall .rejectall .creategc .antilink .groupmenu
 
-🧩 PARAPANDA PLUGINS
-
-ADEZ XMD includes 72 Parapanda plugins.
-
-They run inside ADEZ XMD and use the bot's existing prefix, mode and owner permissions.
-
-To enable Parapanda preference:
-
-PREFER_PARAPANDA=on
-
-Some commands share names with existing ADEZ commands. This setting allows the Parapanda versions to take priority where supported.
-
-🎬 MEDIA DOWNLOAD SYSTEM
-
-ADEZ XMD supports several media download services.
-
-- YouTube
-- TikTok
-- Instagram
-- Facebook
-- X
-- Spotify
-- MediaFire
-- Google Drive
-
-The download system prioritizes the Gifted API endpoints, with additional fallback services.
+Owner: .autoviewstatus .restart .stats .mode .block .unblock .join .leave .setbio .ownermenu
 
 📊 STATUS PAGE
 
@@ -498,8 +415,6 @@ Problem| Possible solution
 Bot not connecting| Check session credentials
 Invalid session| Generate a new pairing session
 npm installation error| Check Node.js version
-FFmpeg error| Install FFmpeg
-Download failure| Check Gifted API configuration
 Render deployment failure| Inspect Docker build logs
 Heroku startup failure| Check config vars and container logs
 Commands not working| Check prefix and bot mode
@@ -526,7 +441,6 @@ Developer Image| https://files.catbox.moe/czqwsn.jpg
 
 - ADEZ TECH — Project development and branding.
 - Arnold Adez — Creator and developer.
-- Parapanda — Integrated plugin ecosystem.
 - Open-source contributors and libraries.
 
 ⚠️ DISCLAIMER

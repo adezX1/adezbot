@@ -14,9 +14,8 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const pino = require('pino');
-const { commands, trackPresence, menuButtons, registerGroup } = require('./commands/commands');
-const parapanda = require('./commands/parapanda');
-const { tapped, sendWithButtons } = require('./commands/buttons');
+const { commands, trackPresence } = require('./commands/commands');
+const { tapped } = require('./commands/buttons');
 const { quoteCard } = require('./commands/style');
 const { notify } = require('./commands/notify');
 
@@ -105,12 +104,11 @@ async function start() {
       // Unwrap disappearing messages
       if (m.message?.ephemeralMessage) m.message = m.message.ephemeralMessage.message;
       const text = tapped(m.message) || m.message?.conversation || m.message?.extendedTextMessage?.text || m.message?.imageMessage?.caption || m.message?.videoMessage?.caption || '';
-      if (type === 'notify') await parapanda.onMessage(sock, m).catch((e) => console.error('Parapanda tap:', e.message));
       const PREFIX = settings.prefix;
       if (!text.startsWith(PREFIX)) continue;
       const [first, ...args] = text.slice(PREFIX.length).trim().split(/\s+/);
       const sender = [m.key.participant, m.key.participantPn, m.key.participantAlt, m.key.remoteJid, m.key.remoteJidAlt, m.key.senderPn].filter(Boolean).map((j) => j.endsWith('@g.us') ? '' : j.split('@')[0].split(':')[0]);
-      const isOwner = !!m.key.fromMe || sender.some((n) => n && [OWNER, ...(process.env.SUDO || '').split(','), ...parapanda.sudo()].includes(n));
+      const isOwner = !!m.key.fromMe || sender.some((n) => n && [OWNER, ...(process.env.SUDO || '').split(',')].includes(n));
       if (settings.mode === 'private' && !isOwner) continue;
       const name = first.toLowerCase();
       if (!Object.hasOwn(commands, name)) continue;
@@ -164,6 +162,6 @@ else console.log('Keep alive off: set APP_URL (Heroku: set HEROKU_APP_NAME)');
 process.on('unhandledRejection', (e) => console.error('Unhandled:', e?.message || e));
 
 loadSession();
-parapanda.init(commands, prefs, registerGroup).finally(() => start().catch((e) => { console.error(e); process.exit(1); }));
+start().catch((e) => { console.error(e); process.exit(1); });
 
 
