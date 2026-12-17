@@ -26,9 +26,20 @@ async function load(commands, groups) {
     if (!input) return [`Use ${c.prefix}adezai <question>, or ${c.prefix}adezai on/off`];
     return answer(commands, c, input);
   };
-  groups.AI = ['adezai'];
-  groups.PLUGINS = added.sort();
-  console.log(`Imported plugins: ${added.length}`);
+  // Put every plugin command in the menu of the folder it came from (Downloader, Group, AI...)
+  const byCategory = {};
+  for (const name of added) (byCategory[(wendy.categories[name] || 'Other').toUpperCase()] ||= []).push(name);
+  byCategory.AI = ['adezai', ...(byCategory.AI || [])];
+  for (const [cat, names] of Object.entries(byCategory)) {
+    groups[cat] = [...new Set([...(groups[cat] || []), ...names.sort()])];
+  }
+  // Keep the built-in three first, then the rest A-Z
+  const order = ['GENERAL', 'GROUP', 'OWNER'];
+  const sorted = Object.keys(groups).sort((a, b) => (order.includes(a) ? order.indexOf(a) : 99) - (order.includes(b) ? order.indexOf(b) : 99) || a.localeCompare(b));
+  const copy = sorted.map((k) => [k, groups[k]]);
+  for (const k of Object.keys(groups)) delete groups[k];
+  for (const [k, v] of copy) groups[k] = v;
+  console.log(`Imported plugins: ${added.length} in ${Object.keys(byCategory).length} categories`);
 }
 
 async function answer(commands, c, input) {

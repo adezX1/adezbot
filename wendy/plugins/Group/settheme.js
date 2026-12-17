@@ -1,4 +1,5 @@
-import { CHAT_THEMES } from '@whiskeysockets/baileys';
+import * as baileys from '@whiskeysockets/baileys';
+const CHAT_THEMES = baileys.CHAT_THEMES; // missing in stock Baileys: PRESETS falls back to the built-in list
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 const PRESETS = Array.isArray(CHAT_THEMES) && CHAT_THEMES.length ? CHAT_THEMES : [

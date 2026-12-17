@@ -20,6 +20,36 @@ const VIDEO_FORMAT = 'bv*[height<=720][vcodec^=avc1]+ba[acodec^=mp4a]/bv*[height
 let resolved = null;
 let resolving = null;
 
+// YouTube blocks most datacenter IPs (Render, Heroku...). Two ways round it, both optional:
+//   YT_COOKIES      cookies.txt content (Netscape format), plain or base64, from a logged-in browser
+//   YTDLP_PROXY     a proxy you trust, e.g. http://user:pass@host:port
+let cookieFile = null;
+function getCookieFile() {
+  if (cookieFile !== null) return cookieFile || null;
+  cookieFile = '';
+  try {
+    let raw = (process.env.YT_COOKIES || '').trim();
+    const file = (process.env.YTDLP_COOKIES_FILE || '').trim();
+    if (!raw && file && fs.existsSync(file)) raw = fs.readFileSync(file, 'utf8');
+    if (!raw) return null;
+    if (!raw.includes('\t') && !raw.startsWith('#')) {
+      const decoded = Buffer.from(raw, 'base64').toString('utf8');
+      if (decoded.includes('\t')) raw = decoded;
+    }
+    raw = raw.replace(/\\n/g, '\n');
+    const dest = path.join(os.tmpdir(), 'yt-cookies.txt');
+    fs.writeFileSync(dest, raw.endsWith('\n') ? raw : raw + '\n', { mode: 0o600 });
+    cookieFile = dest;
+  } catch (e) {
+    console.error('[YTDLP] could not prepare cookies:', e.message);
+  }
+  return cookieFile || null;
+}
+
+// Player client sets tried in order when YouTube refuses one
+const CLIENT_SETS = ['default,tv_embedded', 'mweb,android_vr', 'web_safari', 'tv'];
+const isRetryable = (e) => /Sign in to confirm|not a bot|Failed to extract any player response|HTTP Error 403|Requested format is not available|player response/i.test(String(e?.message || ''));
+
 function tryRun(cmd, pre = []) {
   try {
     execFileSync(cmd, [...pre, '--version'], { stdio: 'ignore', timeout: 25000 });
@@ -136,14 +166,17 @@ async function run(url, dir, extraArgs, { json = true } = {}) {
     '--no-simulate'
   ];
   if (json) baseArgs.push('--dump-single-json');
+  const cookies = getCookieFile();
+  const envProxy = (process.env.YTDLP_PROXY || '').trim() || null;
   const execOnce = (playerClients, proxy = null) => new Promise((resolve, reject) => {
     const args = [...baseArgs, '--extractor-args', `youtube:player_client=${playerClients}`];
+    if (cookies) args.push('--cookies', cookies);
     if (proxy) args.push('--proxy', proxy);
     args.push(...extraArgs, '--', url);
     execFile(bin.cmd, args, { maxBuffer: 64 * 1024 * 1024, timeout: 240000 }, (err, stdout, stderr) => {
       if (err) {
         err.stderr = stderr;
-        console.error('[YTDLP]', { message: err.message, stderr: String(stderr).slice(-500), code: err.code });
+        console.error('[YTDLP]', { client: playerClients, stderr: String(stderr).slice(-300), code: err.code });
         return reject(new Error(describeError(err)));
       }
       if (!json) return resolve({});
@@ -154,30 +187,27 @@ async function run(url, dir, extraArgs, { json = true } = {}) {
       }
     });
   });
-  const isBotCheck = (e) => /Sign in to confirm|not a bot/i.test(String(e?.message || ''));
-  try {
-    return await execOnce('default,tv_embedded');
-  } catch (e) {
-    if (!isBotCheck(e)) throw e;
+  let lastError;
+  for (const clients of CLIENT_SETS) {
     try {
-      return await execOnce('tv_embedded');
-    } catch (e2) {
-      if (!isBotCheck(e2)) throw e2;
-      let lastError = e2;
-      for (let i = 0; i < 2; i++) {
-        const proxy = await getProxy().catch(() => null);
-        if (!proxy) break;
-        try {
-          return await execOnce('default,tv_embedded', proxy);
-        } catch (e3) {
-          markBad(proxy);
-          lastError = e3;
-          if (!isBotCheck(e3)) break;
-        }
-      }
-      throw lastError;
+      return await execOnce(clients, envProxy);
+    } catch (e) {
+      lastError = e;
+      if (!isRetryable(e)) throw e;
     }
   }
+  // Last resort: a pooled proxy, if one is configured (the stock pool is disabled)
+  for (let i = 0; i < 2; i++) {
+    const proxy = await getProxy().catch(() => null);
+    if (!proxy) break;
+    try {
+      return await execOnce(CLIENT_SETS[0], proxy);
+    } catch (e) {
+      markBad(proxy);
+      lastError = e;
+    }
+  }
+  throw lastError;
 }
 
 function listFiles(dir) {

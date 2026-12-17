@@ -161,6 +161,8 @@ const EXTRA_ALIASES = {
 
 export const commands = {};
 export const aliases = {};
+// command name -> folder it lives in under plugins/ (AI, Downloader, Group...)
+export const categories = {};
 
 export let totalCommands = 0;
 
@@ -172,13 +174,13 @@ export const commandsReady = (async () => {
     return;
   }
 
-  async function loadPlugins(dir) {
+  async function loadPlugins(dir, category = null) {
     const files = fs.readdirSync(dir);
     for (const file of files) {
       const filePath = path.join(dir, file);
       const stat = fs.statSync(filePath);
       if (stat.isDirectory()) {
-        await loadPlugins(filePath);
+        await loadPlugins(filePath, category || file);
       } else if (file.endsWith('.js')) {
         try {
           const plugin = await import(`file://${filePath}`);
@@ -188,6 +190,7 @@ export const commandsReady = (async () => {
             for (const singleCmd of cmd) {
               if (singleCmd && singleCmd.name && typeof singleCmd.run === 'function') {
                 commands[singleCmd.name] = singleCmd.run;
+                categories[singleCmd.name] = category || 'General';
                 totalCommands++;
                 const allAliases = [...(singleCmd.aliases || []), ...(singleCmd.alias || []), ...(EXTRA_ALIASES[singleCmd.name] || [])];
                 for (const alias of allAliases) {
@@ -198,6 +201,7 @@ export const commandsReady = (async () => {
           } else if (typeof cmd === 'function') {
             const commandName = path.basename(file, '.js');
             commands[commandName] = cmd;
+            categories[commandName] = category || 'General';
             totalCommands++;
             const allAliases = [...(EXTRA_ALIASES[commandName] || [])];
             for (const alias of allAliases) {
@@ -205,6 +209,7 @@ export const commandsReady = (async () => {
             }
           } else if (cmd && cmd.name && typeof cmd.run === 'function') {
             commands[cmd.name] = cmd.run;
+            categories[cmd.name] = category || 'General';
             totalCommands++;
             const allAliases = [...(cmd.aliases || []), ...(cmd.alias || []), ...(EXTRA_ALIASES[cmd.name] || [])];
             for (const alias of allAliases) {

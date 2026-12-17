@@ -15,7 +15,7 @@ const path = require('path');
 const zlib = require('zlib');
 const pino = require('pino');
 const { commands, trackPresence } = require('./commands/commands');
-const { tapped } = require('./commands/buttons');
+const { tapped, sendWithButtons } = require('./commands/buttons');
 const { quoteCard } = require('./commands/style');
 const { notify } = require('./commands/notify');
 
@@ -31,9 +31,13 @@ const MODE = process.env.MODE || 'private';
 const { settings } = prefs;
 const AUTH = path.join(__dirname, 'session');
 
-const box = (lines, title = '𝐀𝐃𝐄𝐙 𝐗𝐌𝐃©') => {
-  return `*${title.toUpperCase()}*\n\n${lines.join('\n')}`;
-};
+// Reply table used for the bot's own commands (same look as the menu)
+const box = (lines, title = '𝐀𝐃𝐄𝐙 𝐗𝐌𝐃©') => [
+  `╭────「 ${String(title).toUpperCase()} 」───`,
+  ...lines.map((l) => (l === '' ? '│' : `│◦➛ ${l}`)),
+  '╰──────────────',
+  'ᴘᴏᴡᴇʀᴇᴅ ʙʏ ᴀᴅᴇᴢ ᴛᴇᴄʜ',
+].join('\n');
 
 // Accepts SESSION_ID (ADEZ~...) or SESSION (ADEZ;;;...)
 function loadSession() {
@@ -47,6 +51,23 @@ function loadSession() {
   else throw new Error('Set SESSION_ID or SESSION from your pair site');
   fs.mkdirSync(AUTH, { recursive: true });
   fs.writeFileSync(path.join(AUTH, 'creds.json'), creds);
+}
+
+
+// Small "connected" alert with shortcut buttons (Menu, Ping, Alive, Settings) and a Tap Here! category list
+async function connectedCard(sock, self) {
+  const p = settings.prefix;
+  const text = ['*𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© 𝐂𝐎𝐍𝐍𝐄𝐂𝐓𝐄𝐃 ✦*', `Prefix: ${p}  |  Mode: ${settings.mode}`].join('\n');
+  const cap = (t) => (t === 'AI' ? 'AI' : t[0] + t.slice(1).toLowerCase());
+  const rows = Object.keys(GROUPS).map((t) => ({ title: cap(t), description: `${GROUPS[t].length} commands`, id: `${p}menu ${t.toLowerCase()}` }));
+  const sections = Array.from({ length: Math.ceil(rows.length / 10) }, (_, i) => ({ title: i ? `More Categories ${i + 1}` : 'Browse Categories', rows: rows.slice(i * 10, i * 10 + 10) }));
+  await sendWithButtons(sock, self, {
+    text,
+    footer: 'POWERED BY ADEZ TECH',
+    buttons: [['Menu', `${p}menu`], ['Ping', `${p}ping`], ['Alive', `${p}alive`], ['Settings', `${p}settings`]],
+    list: { button: 'Tap Here!', sections },
+    fallback: `${text}\n\n${p}menu  ${p}ping  ${p}alive  ${p}settings`,
+  });
 }
 
 let announced = false;
@@ -75,7 +96,7 @@ async function start() {
         announced = true;
         await new Promise((r) => setTimeout(r, 5000));
         const self = `${sock.user.id.split(':')[0].split('@')[0]}@s.whatsapp.net`;
-        await notify(sock, self, { title: 'BOT CONNECTED', message: ['𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© 𝐂𝐎𝐍𝐍𝐄𝐂𝐓𝐄𝐃✦', '', '𝐎𝐖𝐍𝐄𝐑: Arnold Adez', `𝐏𝐑𝐄𝐅𝐈𝐗: ${settings.prefix}`, `𝐌𝐎𝐃𝐄: ${settings.mode}`].join('\n'), owner: OWNER }).catch((e) => { announced = false; console.error('Alert failed:', e.message); });
+        await connectedCard(sock, self).catch((e) => { announced = false; console.error('Alert failed:', e.message); });
       } else if (lastDrop && Date.now() - lastNotice > 120000) {
         // A notice cannot be sent while offline, so the drop is reported once the bot is back
         lastNotice = Date.now();
@@ -85,12 +106,16 @@ async function start() {
         lastDrop = null;
       }
     } else if (connection === 'close') {
-      if (lastDisconnect?.error?.output?.statusCode === DisconnectReason.loggedOut) {
+      const closeCode = lastDisconnect?.error?.output?.statusCode;
+      const conflict = /conflict/i.test(lastDisconnect?.error?.message || '');
+      if (closeCode === DisconnectReason.loggedOut && !conflict) {
         console.error('Logged out. Pair again and update SESSION.');
       } else {
+        // A "conflict" means the same session was opened somewhere else (often the old instance during a
+        // redeploy). It is not a logout: wait a bit and reconnect instead of staying offline.
         lastDrop = lastDrop || { code: lastDisconnect?.error?.output?.statusCode ?? 'unknown', at: Date.now() };
         // 440 = another copy is using this session: wait longer so they do not keep kicking each other
-        const wait = lastDisconnect?.error?.output?.statusCode === 440 ? 30000 : 3000;
+        const wait = closeCode === 440 || conflict ? 30000 : 3000;
         setTimeout(() => start().catch(console.error), wait);
       }
     }
@@ -173,5 +198,3 @@ wendy.load(commands, GROUPS)
   .catch((e) => console.error('Plugin import failed:', e.message))
   .then(start)
   .catch((e) => { console.error(e); process.exit(1); });
-
-

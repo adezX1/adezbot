@@ -10,6 +10,12 @@ const target = (c) => {
   return info.mentionedJid?.[0] || info.participant || (n.length >= 8 ? `${n}@s.whatsapp.net` : null);
 };
 module.exports = {
+  settings: (c) => {
+    ownerOnly(c);
+    const s = c.settings;
+    const on = (v) => (v ? 'on ✅' : 'off ❌');
+    return [`Prefix: ${s.prefix}`, `Mode: ${s.mode}`, `Autoview status: ${on(s.autoviewstatus)}`, `Autolike status: ${on(s.autolikestatus)}`, `Autoread: ${on(s.autoread)}`, `Autotyping: ${on(s.autotyping)}`, `Autorecording: ${on(s.autorecording)}`, `Always online: ${on(s.alwaysonline)}`, `Anticall: ${on(s.anticall)}`, '', `Change mode: ${c.prefix}mode public/private`, `Status views: ${c.prefix}autoviewstatus on/off`];
+  },
   restart: async (c) => {
     ownerOnly(c);
     await c.sock.sendMessage(c.m.key.remoteJid, { text: 'Restarting...' });

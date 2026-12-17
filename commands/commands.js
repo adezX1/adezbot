@@ -21,7 +21,7 @@ const cap = (t) => t[0] + t.slice(1).toLowerCase();
 // view: 'menu' (picture + Browse Categories list) or a category name
 async function menu({ sock, m, prefix, owner }, view) {
   const user = m.key.fromMe ? sock.user.id : m.key.participant || m.key.remoteJid;
-  const total = Object.keys(commands).length;
+  const total = new Set(Object.values(GROUPS).flat()).size;
   const mentions = [`${num(user)}@${user.split('@')[1]}`];
   const quoted = quoteCard(m, owner);
   const tableOf = (t) => [`╭────「 ${t} 」───`, '│◦➛╭───────────────', ...GROUPS[t].map((c, i) => `│◦➛ ${i + 1}. ${prefix}${c}`), '│◦➛╰─────────────', '╰──────────────'].join('\n');
@@ -31,11 +31,11 @@ async function menu({ sock, m, prefix, owner }, view) {
 
   if (view === 'menu') {
     const text = [header, '', 'Tap *Browse Categories* to see commands.'].join('\n');
-    const rows = [...cats.map((t) => ({ title: `${cap(t)} Menu`, description: `${GROUPS[t].length} commands`, id: `${prefix}${t.toLowerCase()}menu` }))];
-    const fallback = `${header}\n\n${table('CATEGORIES', [...cats.map((t) => `${prefix}${t.toLowerCase()}menu`)])}\n\n${footer}`;
+    const rows = [...cats.map((t) => ({ title: t === 'AI' ? 'AI' : cap(t), description: `${GROUPS[t].length} commands`, id: `${prefix}menu ${t.toLowerCase()}` }))];
+    const fallback = `${header}\n\n${table('CATEGORIES', [...cats.map((t) => `${prefix}menu ${t.toLowerCase()}`)])}\n\n${footer}`;
     return sendWithButtons(sock, m.key.remoteJid, {
       image: fs.readFileSync(path.join(__dirname, 'bot.jpg')), text, footer, mentions, quoted, fallback,
-      list: { button: 'Tap Here!', sections: [{ title: 'Browse Categories', rows }] },
+      list: { button: 'Tap Here!', sections: Array.from({ length: Math.ceil(rows.length / 10) }, (_, i) => ({ title: i ? `More Categories ${i + 1}` : 'Browse Categories', rows: rows.slice(i * 10, i * 10 + 10) })) },
     });
   }
   const body = tableOf(view);
@@ -47,8 +47,8 @@ const commands = {
   ...group,
   ...ownerCommands,
   autoviewstatus,
-  menu: (c) => menu(c, 'menu'),
-  ...Object.fromEntries(Object.keys(GROUPS).map((t) => [`${t.toLowerCase()}menu`, (c) => menu(c, t)])),
+  // One menu command: .menu shows the categories, .menu <category> shows that category
+  menu: (c) => { const t = String(c.args?.[0] || '').toUpperCase(); return menu(c, Object.hasOwn(GROUPS, t) ? t : 'menu'); },
 };
 
 module.exports = { commands, trackPresence, GROUPS };

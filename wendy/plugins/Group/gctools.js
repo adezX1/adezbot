@@ -1,7 +1,8 @@
 import middleware from '../../utils/botUtil/middleware.js';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
+import * as baileys from '@whiskeysockets/baileys';
+const ButtonV2 = baileys.ButtonV2; // missing in stock Baileys: the code below falls back to plain text
 
 const H = (title) => `╭─❏ 「 ${title}」\n├`;
 const F = `╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀𝐃𝐄𝐙 𝐗𝐌𝐃`;

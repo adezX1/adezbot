@@ -1,6 +1,6 @@
 // Runs Wendy-style plugins inside Adezbot.
 import { getContentType, downloadContentFromMessage, jidNormalizedUser } from '@whiskeysockets/baileys';
-import { commands, aliases, commandsReady } from './handlers/commandHandler.js';
+import { commands, aliases, categories, commandsReady } from './handlers/commandHandler.js';
 import { smsg } from './handlers/smsg.js';
 import { getSettings } from './database/config.js';
 
@@ -14,7 +14,7 @@ async function download(msg) {
 
 export async function load() {
   await commandsReady;
-  return { commands, aliases };
+  return { commands, aliases, categories };
 }
 
 export async function run(name, { sock, m: raw, args, isOwner, prefix, mode }) {

@@ -1,467 +1,352 @@
-<div align="center">🤖 ADEZ XMD
+<div align="center">
 
-THE NEXT GENERATION WHATSAPP BOT
+# 🤖 ADEZ XMD
 
-<img src="https://files.catbox.moe/czqwsn.jpg" width="160" alt="ADEZ XMD Developer"/>POWERED BY ADEZ TECH
+**THE NEXT GENERATION WHATSAPP BOT**
 
-<img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=24&pause=1000&color=00E5FF&center=true&vCenter=true&width=500&lines=WELCOME+TO+ADEZ+XMD;FAST+%7C+SMART+%7C+POWERFUL;WHATSAPP+AUTOMATION+REDEFINED" />""Pair Bot" (https://img.shields.io/badge/PAIR%20YOUR%20BOT-25D366?style=for-the-badge&logo=whatsapp)" (https://adezpair.onrender.com/)
+<img src="https://files.catbox.moe/czqwsn.jpg" width="160" alt="ADEZ XMD Developer"/>
 
-""GitHub" (https://img.shields.io/badge/GITHUB-REPOSITORY-black?style=for-the-badge&logo=github)" (https://github.com/adezX1/adezbot)
+**POWERED BY ADEZ TECH**
 
-"Stars" (https://img.shields.io/github/stars/adezX1/adezbot?style=for-the-badge)
-"Forks" (https://img.shields.io/github/forks/adezX1/adezbot?style=for-the-badge)
+<img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=24&pause=1000&color=00E5FF&center=true&vCenter=true&width=500&lines=WELCOME+TO+ADEZ+XMD;FAST+%7C+SMART+%7C+POWERFUL;WHATSAPP+AUTOMATION+REDEFINED" />
 
-</div>---
+[![Pair Bot](https://img.shields.io/badge/PAIR%20YOUR%20BOT-25D366?style=for-the-badge&logo=whatsapp)](https://adezpair.onrender.com/)
+[![GitHub](https://img.shields.io/badge/GITHUB-REPOSITORY-black?style=for-the-badge&logo=github)](https://github.com/adezX1/adezbot)
 
-🌟 ABOUT ADEZ XMD
+![Stars](https://img.shields.io/github/stars/adezX1/adezbot?style=for-the-badge)
+![Forks](https://img.shields.io/github/forks/adezX1/adezbot?style=for-the-badge)
 
-ADEZ XMD is a powerful WhatsApp Multi-Device automation bot developed by Arnold Adez, under ADEZ TECH.
+</div>
 
-Designed to provide a smarter, faster and more enjoyable WhatsApp experience.
+---
 
-✨ FEATURES
+## 🌟 About
+
+ADEZ XMD is a WhatsApp Multi-Device bot developed by **Arnold Adez** under **ADEZ TECH**. It ships with 240+ commands sorted into categories, a tap-to-browse menu, owner controls and an AI assistant.
+
+## ✨ Features
 
 - ⚡ Fast command execution
+- 📂 Commands sorted into categories (`.menu` → tap a category)
+- 📥 Downloaders, stickers, editing, search, games and group tools
+- 🤖 ADEZ AI (Groq powered)
 - 👑 Owner controls
 - 🔄 Multi-device support
-- 📋 Automatic command menus
 
-📱 PAIR YOUR WHATSAPP
+## 📋 Command categories
 
-Connect your WhatsApp account using the official ADEZ XMD pairing website.
+Send `.menu` and tap **Browse Categories**. You can also type a category directly, e.g. `.menu downloader`.
 
-<div align="center">🔗 ADEZ XMD PAIRING WEBSITE
+| Category | Commands | What it holds |
+|---|---|---|
+| 🤖 **AI** | 18 | Chat, code and image AI |
+| 🎌 **Anime** | 12 | Anime pictures and reactions |
+| 💻 **Coding** | 4 | Dev helpers |
+| 📥 **Downloader** | 35 | YouTube, TikTok, Instagram and more |
+| 🎨 **Editing** | 22 | Stickers, image and video edits |
+| 🎮 **Games** | 6 | Group games |
+| 📋 **General** | 34 | Everyday commands |
+| 👥 **Group** | 54 | Admin and group management |
+| ✨ **Logos** | 1 | Logo effects |
+| 💞 **Reactions** | 4 | Hug, kiss, slap |
+| 🔎 **Search** | 16 | Lookups, stalk, lyrics, wallpapers |
+| ⚽ **Sports** | 4 | Fixtures, scores, tables |
+| 🛠️ **Tools** | 30 | Utilities and converters |
+| 👑 **Owner** | 10 | `.settings`, restart, mode, block, join/leave |
 
-""PAIR NOW" (https://img.shields.io/badge/GENERATE_PAIRING_CODE-25D366?style=for-the-badge&logo=whatsapp)" (https://adezpair.onrender.com/)
-
-</div>How to pair:
-
-1. Open the pairing website.
-2. Enter your WhatsApp number with country code.
-3. Generate your pairing code.
-4. Open WhatsApp.
-5. Select Linked Devices.
-6. Select Link a Device.
-7. Enter your pairing code.
-8. Copy the generated session credentials into your hosting environment.
-
----
-
-🚀 DEPLOYMENT GUIDES
-
-ADEZ XMD supports different deployment environments.
-
-Platform| Deployment method
-Termux| Android terminal
-Render| Docker
-Heroku| Container deployment
-Railway| GitHub / Docker
-VPS / Linux| Node.js
-Katabump| Node.js panel
-
-1. 📱 DEPLOY ON TERMUX
+### Full command list
 
 <details>
-<summary><b>Click here for Termux installation instructions</b></summary>Requirements
+<summary><b>🤖 AI (18)</b></summary>
 
-- Android phone
-- Termux application
-- Internet connection
-- ADEZ XMD session credentials
+`.aicode` `.bard` `.blackbox` `.chat` `.claude` `.codegen` `.deepseek` `.gemini` `.gpt` `.groq` `.imagine` `.ocr` `.quillbot` `.remini` `.richtest` `.sora` `.transcribe` `.vision`
 
-Step 1: Install Termux
+</details>
 
-Download Termux from:
+<details>
+<summary><b>🎌 ANIME (12)</b></summary>
 
-https://f-droid.org/packages/com.termux/
+`.animehug` `.blush` `.husbando` `.kitsune` `.maid` `.miko` `.neko` `.pat` `.shinobu` `.smug` `.uniform` `.waifu`
 
-Step 2: Update Termux
+</details>
 
+<details>
+<summary><b>💻 CODING (4)</b></summary>
+
+`.carbon` `.cloneweb` `.cw` `.encrypt`
+
+</details>
+
+<details>
+<summary><b>📥 DOWNLOADER (35)</b></summary>
+
+`.aio` `.alldl` `.apk` `.applemusic` `.bilibili` `.capcut` `.douyin` `.fbdl` `.gdrive` `.gitclone` `.igdl` `.image` `.mediafire` `.mega` `.npmdl` `.pinterest` `.play` `.sfile` `.shazam` `.snackvideo` `.soundcloud` `.spotify` `.terabox` `.threads` `.tikaudio` `.tikdl` `.ttimg` `.twtdl` `.upload` `.video` `.videy` `.yt` `.ytmp3` `.ytmp4` `.yts`
+
+</details>
+
+<details>
+<summary><b>🎨 EDITING (22)</b></summary>
+
+`.brat` `.canvas` `.emix` `.imgedit` `.iqc` `.logogen` `.rc` `.removebg` `.rip` `.sticker` `.take` `.toanime` `.tofigure` `.toghibli` `.togif` `.toimg` `.tomp4` `.trash` `.trigger` `.tts` `.wanted` `.wasted`
+
+</details>
+
+<details>
+<summary><b>🎮 GAMES (6)</b></summary>
+
+`.chess` `.coinflip` `.dice` `.games` `.runner` `.ttt`
+
+</details>
+
+<details>
+<summary><b>📋 GENERAL (34)</b></summary>
+
+`.advice` `.alay` `.alive` `.buttonz` `.calc` `.catfact` `.checkid` `.country` `.del` `.fact` `.fancy` `.fetch` `.gaycheck` `.hi` `.joke` `.lookup` `.pdf` `.ping` `.profile` `.profilegc` `.quote` `.random-anime` `.readmore` `.roast` `.stats` `.support` `.technews` `.tempinbox` `.tempmail` `.test` `.translate` `.uptime` `.vcf` `.weather`
+
+</details>
+
+<details>
+<summary><b>👥 GROUP (54)</b></summary>
+
+`.add` `.approve` `.approve-all` `.approverandom` `.blockedgcs` `.blockgc` `.chstatus` `.clearchat` `.close` `.delete2` `.demote` `.demoteall` `.disappearing` `.foreigners` `.gcname` `.ginfo` `.gpp` `.gstatus` `.hidetag` `.link` `.listactive` `.listonline` `.liststicker` `.ngc` `.open` `.pin` `.pinchat` `.pinm` `.poll` `.promote` `.promoteall` `.reject-all` `.remove` `.requests` `.resetwarn` `.retrieve` `.revoke` `.setgroupdesc` `.setgroupname` `.setgrouprestrict` `.settheme` `.setwallpaper` `.setwarncount` `.stickeraudio` `.tagadmins` `.tagall` `.unblockgc` `.unpinchat` `.upx` `.vote` `.vvx` `.wabot` `.warn` `.warncount`
+
+</details>
+
+<details>
+<summary><b>✨ LOGOS (1)</b></summary>
+
+`.effects`
+
+</details>
+
+<details>
+<summary><b>💞 REACTIONS (4)</b></summary>
+
+`.hug` `.kiss` `.links` `.slap`
+
+</details>
+
+<details>
+<summary><b>🔎 SEARCH (16)</b></summary>
+
+`.aisong` `.amfinder` `.github` `.google` `.lyrics` `.movie` `.npm` `.pinstalk` `.robloxstalk` `.song` `.stickersearch` `.ttstalk` `.twstalk` `.wallpaper` `.wiki` `.ytstalk`
+
+</details>
+
+<details>
+<summary><b>⚽ SPORTS (4)</b></summary>
+
+`.fixtures` `.livescore` `.results` `.table`
+
+</details>
+
+<details>
+<summary><b>🛠️ TOOLS (30)</b></summary>
+
+`.amsend` `.amverify` `.base64` `.base64decode` `.bratvid` `.cat` `.catbox` `.cdnwa` `.checkhost` `.crm` `.crm-cmd` `.crm-snip` `.fontsearch` `.inspectweb` `.memory` `.npminfo` `.password` `.phishcheck` `.qr` `.readqr` `.screenshot` `.shorten` `.stt` `.subdomain` `.telesticker` `.tinyurl` `.tomp3` `.trackip` `.tthashtag` `.web2zip`
+
+</details>
+
+> Many commands have aliases (for example `.tiktok` for `.tikdl`, `.kick` for `.remove`). Each category menu lists the main name.
+
+## 📱 Pair your WhatsApp
+
+1. Open the pairing website: https://adezpair.onrender.com/
+2. Enter your WhatsApp number with country code and generate a pairing code.
+3. On your phone open WhatsApp → **Linked Devices** → **Link a Device** → enter the code.
+4. Copy the generated session into `SESSION_ID` (or `SESSION`) in your hosting environment.
+
+> Do not open the same session in two places. WhatsApp disconnects one of them (`conflict`). On Render, redeploys briefly run two copies; the bot now waits and reconnects by itself.
+
+## 🔐 Environment variables
+
+| Variable | Description | Default |
+|---|---|---|
+| `SESSION_ID` / `SESSION` | WhatsApp session from the pairing site | **Required** (one of them) |
+| `OWNER_NUMBER` | Owner number with country code | `254111783552` |
+| `SUDO` | Extra owner numbers, comma separated | none |
+| `PREFIX` | Command prefix | `.` |
+| `MODE` | `private` (owner only) or `public` | `private` |
+| `QUOTE_NAME` | Name on quoted replies | `ADEZ XMD` |
+| `NOTIFY_NAME` / `NOTIFY_LINK` | Notification name and channel link | configurable |
+| `BUTTONS` | `on` / `off` for button menus | `on` |
+| `APP_URL` | Public URL, used for keep-alive | configurable |
+| `HEROKU_APP_NAME` | Heroku app name, used for keep-alive | none |
+| `GROQ_KEY_1` | Groq API key for `.ai`, `.gpt`, `.groq`, `.gemini`, `.vision` and ADEZ AI. Free at https://console.groq.com. Extra keys: `GROQ_KEY_2`… or `GROQ_API_KEYS` (comma list) | none |
+| `YT_COOKIES` | YouTube `cookies.txt` as base64, so `.play` `.video` `.yt` work from Render/Heroku | none |
+| `YTDLP_PROXY` | Optional proxy for YouTube, `http://user:pass@host:port` | none |
+
+Example `.env`:
+
+```env
+SESSION_ID=YOUR_SESSION_ID
+OWNER_NUMBER=254XXXXXXXXX
+PREFIX=.
+MODE=private
+GROQ_KEY_1=gsk_xxxxxxxxxxxx
+APP_URL=https://YOUR-SERVICE.onrender.com
+```
+
+Never publish your session ID, cookies or API keys in a public repository.
+
+## 🎵 Making YouTube downloads work (`.play`, `.video`, `.yt`)
+
+YouTube blocks most cloud server IPs, which shows up in the logs as `Failed to extract any player response`. Updating yt-dlp does not fix it. Use one of these:
+
+1. **Cookies (recommended).** In a browser where you are logged in to a spare YouTube account, export `cookies.txt` (for example with the "Get cookies.txt LOCALLY" extension). Convert it with `base64 -w0 cookies.txt` and paste the result into the `YT_COOKIES` variable on Render. Redeploy.
+2. **Proxy.** Set `YTDLP_PROXY` to a residential or datacenter proxy you trust.
+
+Use a spare account for cookies, not your main one. Cookies expire; export again if downloads stop working.
+
+## 🚀 Deployment
+
+| Platform | Method |
+|---|---|
+| Termux | Android terminal |
+| Render | Docker |
+| Heroku | Container |
+| Railway | GitHub / Docker |
+| VPS / Linux | Node.js 22+ |
+| Katabump / panels | Node.js panel |
+
+<details>
+<summary><b>📱 Termux</b></summary>
+
+```bash
 pkg update && pkg upgrade -y
-
-Step 3: Install dependencies
-
 pkg install nodejs-lts git nano -y
-
-Step 4: Clone ADEZ XMD
-
 git clone https://github.com/adezX1/adezbot.git
-
-Step 5: Enter the bot directory
-
 cd adezbot
-
-Step 6: Install npm packages
-
 npm install
-
-Step 7: Configure environment variables
-
 cp .env.example .env
-nano .env
-
-Add your configuration:
-
-SESSION_ID=YOUR_SESSION_ID
-OWNER_NUMBER=254XXXXXXXXX
-PREFIX=.
-MODE=private
-QUOTE_NAME=ADEZ XMD
-
-Save your file.
-
-Step 8: Start ADEZ XMD
-
+nano .env        # fill in SESSION_ID, OWNER_NUMBER, GROQ_KEY_1
 npm start
+```
 
-<sub>Keep Termux running while the bot operates. Android battery restrictions may stop background processes.</sub>
+Keep Termux running. Android battery restrictions may stop background processes.
 
-</details>2. ☁️ DEPLOY ON RENDER
-
-<details>
-<summary><b>Click here for Render deployment instructions</b></summary>Step 1: Open Render
-
-https://render.com/
-
-Create an account or log in.
-
-Step 2: Connect GitHub
-
-Authorize Render to access your GitHub repositories.
-
-Step 3: Create a Web Service
-
-1. Select New.
-2. Select Web Service.
-3. Connect your GitHub repository.
-4. Choose "adezX1/adezbot".
-
-Step 4: Configure deployment
-
-Setting| Value
-Repository| "adezX1/adezbot"
-Branch| "main"
-Runtime| Docker
-Dockerfile| "Dockerfile"
-
-The repository already contains its Dockerfile.
-
-Step 5: Add environment variables
-
-Open Environment and add:
-
-SESSION_ID=YOUR_SESSION_ID
-OWNER_NUMBER=254XXXXXXXXX
-PREFIX=.
-MODE=private
-QUOTE_NAME=ADEZ XMD
-NOTIFY_NAME=adezX
-
-You can also configure:
-
-APP_URL=https://YOUR-RENDER-SERVICE.onrender.com
-
-Step 6: Deploy
-
-Click Deploy Web Service.
-
-Wait for the Docker build and deployment to finish.
-
-Step 7: Check your bot
-
-Open your Render service URL and check its status page.
-
-Pair your WhatsApp account using:
-
-https://adezpair.onrender.com/
-
-Important: Use persistent storage if your deployment requires files to survive restarts. Keep session credentials in environment variables.
-
-</details>3. 🟣 DEPLOY ON HEROKU
+</details>
 
 <details>
-<summary><b>Click here for Heroku deployment instructions</b></summary>Step 1: Open Heroku
+<summary><b>☁️ Render</b></summary>
 
-https://www.heroku.com/
+1. Create a **Web Service** from your GitHub repo `adezX1/adezbot`.
+2. Runtime **Docker**, branch `main`, Dockerfile `Dockerfile`.
+3. Under **Environment** add `SESSION_ID`, `OWNER_NUMBER`, `PREFIX`, `MODE`, `GROQ_KEY_1`, `APP_URL` (and `YT_COOKIES` for YouTube downloads).
+4. Deploy and open the service URL to see the status page.
 
-Create an account.
+Log lines such as `npm error SIGTERM` during a redeploy are normal: Render is stopping the old copy.
 
-Step 2: Install Heroku CLI
+</details>
 
-https://devcenter.heroku.com/articles/heroku-cli
+<details>
+<summary><b>🟣 Heroku</b></summary>
 
-Step 3: Clone ADEZ XMD
-
-git clone https://github.com/adezX1/adezbot.git
-
-cd adezbot
-
-Step 4: Login
-
+```bash
 heroku login
-
-Step 5: Create an application
-
 heroku create YOUR_APP_NAME
-
-Step 6: Enable container stack
-
 heroku stack:set container -a YOUR_APP_NAME
-
-Step 7: Configure environment variables
-
-heroku config:set SESSION_ID=YOUR_SESSION_ID -a YOUR_APP_NAME
-
-heroku config:set OWNER_NUMBER=254XXXXXXXXX -a YOUR_APP_NAME
-
-heroku config:set PREFIX=. -a YOUR_APP_NAME
-
-heroku config:set MODE=private -a YOUR_APP_NAME
-
-heroku config:set QUOTE_NAME="ADEZ XMD" -a YOUR_APP_NAME
-
-heroku config:set HEROKU_APP_NAME=YOUR_APP_NAME -a YOUR_APP_NAME
-
-Step 8: Connect the repository
-
+heroku config:set SESSION_ID=YOUR_SESSION_ID OWNER_NUMBER=254XXXXXXXXX PREFIX=. MODE=private GROQ_KEY_1=YOUR_KEY HEROKU_APP_NAME=YOUR_APP_NAME -a YOUR_APP_NAME
 heroku git:remote -a YOUR_APP_NAME
-
-Step 9: Deploy
-
 git push heroku main
-
-The existing "heroku.yml" and "Dockerfile" provide the container deployment configuration.
-
-Step 10: Start the bot
-
 heroku ps:scale web=1 -a YOUR_APP_NAME
-
-Step 11: Check logs
-
 heroku logs --tail -a YOUR_APP_NAME
+```
 
-Important: Heroku container deployment requires an eligible paid Heroku plan. Its temporary filesystem resets on restarts, so use session environment variables.
+Container deployment needs an eligible paid Heroku plan. The filesystem resets on restart, so keep the session in environment variables.
 
-</details>4. 🚄 DEPLOY ON RAILWAY
-
-<details>
-<summary><b>Click here for Railway deployment instructions</b></summary>Step 1: Open Railway
-
-https://railway.com/
-
-Step 2: Login with GitHub
-
-Authorize Railway to access your repository.
-
-Step 3: Create a project
-
-1. Select New Project.
-2. Choose Deploy from GitHub Repo.
-3. Select "adezX1/adezbot".
-
-Step 4: Configure Docker
-
-Railway can use the existing Dockerfile in the repository.
-
-Step 5: Add environment variables
-
-Open Variables and add:
-
-SESSION_ID=YOUR_SESSION_ID
-OWNER_NUMBER=254XXXXXXXXX
-PREFIX=.
-MODE=private
-QUOTE_NAME=ADEZ XMD
-
-Step 6: Deploy
-
-Start the deployment and wait for the build to finish.
-
-Step 7: Generate domain
-
-Open Settings and generate a public domain if you need a publicly accessible status page.
-
-Step 8: Monitor logs
-
-Check deployment logs to confirm that ADEZ XMD connects successfully.
-
-</details>5. 🖥️ DEPLOY ON VPS / LINUX
+</details>
 
 <details>
-<summary><b>Click here for VPS deployment instructions</b></summary>Step 1: Update Linux
+<summary><b>🚄 Railway</b></summary>
 
+Create a project from the GitHub repo, let it use the Dockerfile, add the same variables as Render, then generate a public domain for the status page.
+
+</details>
+
+<details>
+<summary><b>🖥️ VPS / Linux</b></summary>
+
+```bash
 sudo apt update && sudo apt upgrade -y
-
-Step 2: Install dependencies
-
 sudo apt install git curl -y
-
-Install Node.js 20 or later using an appropriate Node.js installation method.
-
-Step 3: Clone repository
-
+# install Node.js 22 or later, then:
 git clone https://github.com/adezX1/adezbot.git
-
 cd adezbot
-
-Step 4: Install packages
-
 npm install
-
-Step 5: Configure environment
-
-cp .env.example .env
-
-nano .env
-
-Add your session and bot configuration.
-
-Step 6: Start bot
-
+cp .env.example .env && nano .env
 npm start
 
-Optional: Keep bot running with PM2
-
+# keep it running
 npm install -g pm2
+pm2 start index.js --name adez-xmd && pm2 save && pm2 startup
+```
 
-pm2 start index.js --name adez-xmd
-
-pm2 save
-
-pm2 startup
-
-Check the bot:
-
-pm2 status
-
-pm2 logs adez-xmd
-
-</details>6. 🧩 DEPLOY ON KATABUMP / NODE PANELS
+</details>
 
 <details>
-<summary><b>Click here for panel deployment instructions</b></summary>1. Open your hosting panel.
-2. Create a Node.js server.
-3. Select Node.js 20 or later.
-4. Upload your ADEZ XMD project files or connect the repository.
-5. Install dependencies using:
+<summary><b>🧩 Katabump / Node panels</b></summary>
 
-npm install
+Create a Node.js 22 server, upload the files or connect the repo, run `npm install`, set the variables in the panel, and use `npm start` as the startup command.
 
-6. Configure the environment variables in the Startup or Variables tab.
-7. Set the startup command:
+</details>
 
-npm start
+## 📊 Status page
 
-8. Start your server.
-9. Check the console for connection errors.
+Open your service URL (for Render: `https://YOUR-BOT-NAME.onrender.com`) for the status page. `/health` returns JSON with the connection state.
 
+## 🛠️ Troubleshooting
 
-</details>---
+| Problem | Solution |
+|---|---|
+| Bot not connecting / Invalid session | Check `SESSION_ID`, or pair again |
+| `Stream Errored (conflict)` | Same session open in two places. Stop the other copy; the bot reconnects after 30 s |
+| `.ai` says "No GROQ key set" | Add `GROQ_KEY_1` in the environment and redeploy |
+| `.play` / `.video` fail with "Failed to extract any player response" | See *Making YouTube downloads work* above |
+| A plugin fails to load | Check the log line `Failed to load plugin <name>`; the rest keep working |
+| Commands not responding | Check `PREFIX` and `MODE` (`private` = owner only) |
+| `npm install` error | Use Node.js 22 or later |
 
-🔐 ENVIRONMENT VARIABLES
+## 👨‍💻 Official developer
 
-Configure the following variables according to your deployment platform.
+<div align="center">
 
-Variable| Description| Default
-"SESSION_ID"| WhatsApp session credentials| Required*
-"SESSION"| Alternative session credentials| Required*
-"OWNER_NUMBER"| Bot owner's number| "254111783552"
-"SUDO"| Additional owner numbers| None
-"PREFIX"| Command prefix| "."
-"MODE"| Bot mode| "private"
-"QUOTE_NAME"| Name displayed on quoted replies| "ADEZ XMD"
-"NOTIFY_NAME"| Notification name| "adezX"
-"NOTIFY_LINK"| Notification destination| Configurable
-"BUTTONS"| Menu buttons| "on"
-"APP_URL"| Public application URL| Configurable
-"HEROKU_APP_NAME"| Heroku application name| None
+<img src="https://files.catbox.moe/czqwsn.jpg" width="190" alt="Arnold Adez"/>
 
-Set either "SESSION_ID" or "SESSION", using the credentials provided by the pairing service.
+**ARNOLD ADEZ** — creator and developer of ADEZ XMD
 
-Example .env
+[![GitHub](https://img.shields.io/badge/GitHub-adezX1-black?style=for-the-badge&logo=github)](https://github.com/adezX1)
 
-SESSION_ID=YOUR_SESSION_ID
-OWNER_NUMBER=254XXXXXXXXX
-PREFIX=.
-MODE=private
-QUOTE_NAME=ADEZ XMD
-NOTIFY_NAME=adezX
-NOTIFY_LINK=https://whatsapp.com/channel/YOUR_CHANNEL
-BUTTONS=on
+</div>
 
-Never publish your session ID or API keys in a public repository.
+## 🔗 Links
 
----
+| | |
+|---|---|
+| GitHub repository | https://github.com/adezX1/adezbot |
+| Pairing website | https://adezpair.onrender.com/ |
+| Developer GitHub | https://github.com/adezX1 |
 
-📋 COMMAND MENU
+## ❤️ Credits
 
-General: .menu .ping .alive .runtime .owner .generalmenu
+- ADEZ TECH — project development and branding
+- Arnold Adez — creator and developer
+- Open-source contributors and libraries
 
-Group: .meta .addmetaai .removemetaai .add .kick .promote .demote .mute .unmute .close .open .link .revoke .tagall .hidetag .listonline .groupinfo .groupname .gcdesc .del .poll .disap1 .disap7 .disap90 .disapoff .approveall .rejectall .creategc .antilink .groupmenu
+## ⚠️ Disclaimer
 
-Owner: .autoviewstatus .restart .stats .mode .block .unblock .join .leave .setbio .ownermenu
-
-📊 STATUS PAGE
-
-Open your deployed service's public URL to view the status page.
-
-For Render:
-
-https://YOUR-BOT-NAME.onrender.com
-
-🛠️ TROUBLESHOOTING
-
-Problem| Possible solution
-Bot not connecting| Check session credentials
-Invalid session| Generate a new pairing session
-npm installation error| Check Node.js version
-Render deployment failure| Inspect Docker build logs
-Heroku startup failure| Check config vars and container logs
-Commands not working| Check prefix and bot mode
-
-👨‍💻 OFFICIAL DEVELOPER
-
-<div align="center"><img src="https://files.catbox.moe/czqwsn.jpg" width="190" alt="Arnold Adez"/>ARNOLD ADEZ
-
-CREATOR & DEVELOPER OF ADEZ XMD
-
-POWERED BY ADEZ TECH
-
-""GitHub" (https://img.shields.io/badge/GitHub-adezX1-black?style=for-the-badge&logo=github)" (https://github.com/adezX1)
-
-</div>🔗 OFFICIAL LINKS
-
-Platform| Link
-GitHub Repository| https://github.com/adezX1/adezbot
-Pairing Website| https://adezpair.onrender.com/
-Developer GitHub| https://github.com/adezX1
-Developer Image| https://files.catbox.moe/czqwsn.jpg
-
-❤️ CREDITS
-
-- ADEZ TECH — Project development and branding.
-- Arnold Adez — Creator and developer.
-- Open-source contributors and libraries.
-
-⚠️ DISCLAIMER
-
-- This project is intended for legitimate WhatsApp automation.
-- Do not use ADEZ XMD for spam, harassment or abuse.
+- Intended for legitimate WhatsApp automation. Do not use it for spam, harassment or abuse.
 - Keep session credentials and API keys private.
 - Respect WhatsApp's terms and applicable laws.
 - Third-party services may change or become unavailable.
 
 ---
 
-<div align="center">🚀 ADEZ XMD
+<div align="center">
 
-SMARTER MESSAGING. POWERFUL AUTOMATION.
+**🚀 ADEZ XMD — SMARTER MESSAGING. POWERFUL AUTOMATION.**
 
-POWERED BY ADEZ TECH
-
-DEVELOPED BY ARNOLD ADEZ
-
-""STAR THIS REPOSITORY" (https://img.shields.io/badge/⭐_STAR_THIS_REPOSITORY-000000?style=for-the-badge)" (https://github.com/adezX1/adezbot)
+POWERED BY ADEZ TECH · DEVELOPED BY ARNOLD ADEZ
 
 © 2026 ADEZ TECH. ALL RIGHTS RESERVED.
 

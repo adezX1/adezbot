@@ -1,6 +1,7 @@
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
+import * as baileys from '@whiskeysockets/baileys';
+const ButtonV2 = baileys.ButtonV2; // missing in stock Baileys: the code below falls back to plain text
 
 if (!global._toxicPinPending) global._toxicPinPending = new Map();
 

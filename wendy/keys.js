@@ -6,9 +6,11 @@
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
 
-const GROQ_API_KEYS = (process.env.GROQ_API_KEYS ||
-    process.env.GROQ_API_KEY || process.env.GROQ_KEY_1 || '')
-    .split(',').map(k => k.trim()).filter(Boolean);
+// Any of these work: GROQ_API_KEYS (comma list), GROQ_API_KEY, GROQ_KEY, GROQ_KEY_1 ... GROQ_KEY_9
+const GROQ_API_KEYS = [...new Set([
+    process.env.GROQ_API_KEYS, process.env.GROQ_API_KEY, process.env.GROQ_KEY,
+    ...Array.from({ length: 9 }, (_, i) => process.env[`GROQ_KEY_${i + 1}`]),
+].filter(Boolean).join(',').split(',').map(k => k.trim()).filter(Boolean))];
 
 const GROQ_API_KEY = GROQ_API_KEYS[0] || '';
 

@@ -7,6 +7,9 @@
     "OWNER_NUMBER": { "description": "Owner number with country code", "value": "254111783552" },
     "PREFIX": { "value": "." },
     "MODE": { "value": "private" },
+    "GROQ_KEY_1": { "description": "Groq API key (free at console.groq.com) for .ai, .gpt, .groq and ADEZ AI", "required": false },
+    "YT_COOKIES": { "description": "YouTube cookies.txt (base64) so .play/.video work from a datacenter IP", "required": false },
+    "YTDLP_PROXY": { "description": "Optional proxy for YouTube downloads, e.g. http://user:pass@host:port", "required": false },
     "HEROKU_APP_NAME": { "description": "Same as the app name above, used for keep-alive", "required": false }
   }
 }
