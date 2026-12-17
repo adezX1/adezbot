@@ -158,8 +158,8 @@ async function run(url, dir, extraArgs, { json = true } = {}) {
     ...bin.pre,
     '--no-warnings',
     '--no-check-certificates',
-    '--socket-timeout', '30',
-    '--retries', '3',
+    '--socket-timeout', '15',
+    '--retries', '1',
     '--js-runtimes', 'node',
     '--no-playlist',
     '--quiet',
@@ -188,7 +188,9 @@ async function run(url, dir, extraArgs, { json = true } = {}) {
     });
   });
   let lastError;
-  for (const clients of CLIENT_SETS) {
+  // Without cookies or a proxy, extra client sets rarely help on a blocked server IP, so fail fast
+  const sets = cookies || envProxy ? CLIENT_SETS : CLIENT_SETS.slice(0, 2);
+  for (const clients of sets) {
     try {
       return await execOnce(clients, envProxy);
     } catch (e) {
@@ -206,6 +208,9 @@ async function run(url, dir, extraArgs, { json = true } = {}) {
       markBad(proxy);
       lastError = e;
     }
+  }
+  if (!cookies && !envProxy && isRetryable(lastError)) {
+    lastError = new Error(`${lastError.message} | YouTube is blocking this server: set YT_COOKIES (or YTDLP_PROXY), see README`);
   }
   throw lastError;
 }

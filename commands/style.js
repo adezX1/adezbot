@@ -29,4 +29,29 @@ function quoteCard(m, owner) {
   };
 }
 
-module.exports = { OWNER_NAME, BRAND, vcard, quoteCard };
+
+// Plugins write replies as "╭─❏ 「 TITLE」 ... ╰─── > ©Powered By ...". This turns that into the table style used
+// by the menu and the bot's own replies, for every message the bot sends (text and captions).
+const OLD_FOOTER = /^>\s*©.*(?:𝐀𝐃𝐄𝐙|ADEZ).*$/u;
+function restyleText(text) {
+  if (typeof text !== 'string' || !text.includes('╭─❏')) return text;
+  return text.split('\n').map((line) => {
+    const head = line.match(/^╭─❏\s*「\s*(.*?)\s*」\s*$/u);
+    if (head) return `╭────「 ${head[1]} 」───`;
+    if (/^╰─+$/.test(line)) return '╰──────────────';
+    if (OLD_FOOTER.test(line.trim())) return 'ᴘᴏᴡᴇʀᴇᴅ ʙʏ ᴀᴅᴇᴢ ᴛᴇᴄʜ';
+    if (line.trim() === '├') return null;
+    const body = line.match(/^[│├]\s(.*)$/u);
+    if (body) return `│◦➛ ${body[1]}`;
+    return line;
+  }).filter((l) => l !== null).join('\n');
+}
+function restyle(content) {
+  if (!content || typeof content !== 'object') return content;
+  const out = { ...content };
+  if (typeof out.text === 'string') out.text = restyleText(out.text);
+  if (typeof out.caption === 'string') out.caption = restyleText(out.caption);
+  return out;
+}
+
+module.exports = { OWNER_NAME, BRAND, vcard, quoteCard, restyle, restyleText };

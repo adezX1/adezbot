@@ -16,7 +16,7 @@ const zlib = require('zlib');
 const pino = require('pino');
 const { commands, trackPresence } = require('./commands/commands');
 const { tapped, sendWithButtons } = require('./commands/buttons');
-const { quoteCard } = require('./commands/style');
+const { quoteCard, restyle } = require('./commands/style');
 const { notify } = require('./commands/notify');
 
 // Group commands whose plain result is shown as a notification card
@@ -84,7 +84,7 @@ async function start() {
   trackPresence(sock);
   // Every reply that quotes a message quotes the Arnold Adez contact card instead
   const rawSend = sock.sendMessage.bind(sock);
-  sock.sendMessage = (jid, content, opts) => rawSend(jid, content, opts?.quoted?.key && !opts.quoted.card ? { ...opts, quoted: quoteCard(opts.quoted, OWNER) } : opts);
+  sock.sendMessage = (jid, content, opts) => rawSend(jid, restyle(content), opts?.quoted?.key && !opts.quoted.card ? { ...opts, quoted: quoteCard(opts.quoted, OWNER) } : opts);
   sock.ev.on('call', (calls) => prefs.call(sock, calls).catch(console.error));
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
