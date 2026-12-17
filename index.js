@@ -16,7 +16,7 @@ const zlib = require('zlib');
 const pino = require('pino');
 const { commands, trackPresence } = require('./commands/commands');
 const { tapped, sendWithButtons } = require('./commands/buttons');
-const { quoteCard, restyle } = require('./commands/style');
+const { quoteCard, restyle, emojiFor } = require('./commands/style');
 const { notify } = require('./commands/notify');
 
 // Group commands whose plain result is shown as a notification card
@@ -31,13 +31,8 @@ const MODE = process.env.MODE || 'private';
 const { settings } = prefs;
 const AUTH = path.join(__dirname, 'session');
 
-// Reply table used for the bot's own commands (same look as the menu)
-const box = (lines, title = '𝐀𝐃𝐄𝐙 𝐗𝐌𝐃©') => [
-  `╭────「 ${String(title).toUpperCase()} 」───`,
-  ...lines.map((l) => (l === '' ? '│' : `│◦➛ ${l}`)),
-  '╰──────────────',
-  'ᴘᴏᴡᴇʀᴇᴅ ʙʏ ᴀᴅᴇᴢ ᴛᴇᴄʜ',
-].join('\n');
+// Plain reply used for the bot's own commands. Short answers are sent as they are, longer ones get a bold title.
+const box = (lines, title = '𝐀𝐃𝐄𝐙 𝐗𝐌𝐃©') => (lines.filter((l) => l !== '').length >= 3 ? [`*${title}*`, ...lines] : lines).join('\n');
 
 // Accepts SESSION_ID (ADEZ~...) or SESSION (ADEZ;;;...)
 function loadSession() {
@@ -54,20 +49,24 @@ function loadSession() {
 }
 
 
-// Small "connected" alert with shortcut buttons (Menu, Ping, Alive, Settings) and a Tap Here! category list
+// Small "connected" alert: one Tap Here! list with Menu, Ping, Alive and Settings.
+// Only a list is used (the same card type the menu uses): mixing a list with quick-reply buttons is not reliably delivered.
 async function connectedCard(sock, self) {
   const p = settings.prefix;
   const text = ['*𝐀𝐃𝐄𝐙 𝐗𝐌𝐃© 𝐂𝐎𝐍𝐍𝐄𝐂𝐓𝐄𝐃 ✦*', `Prefix: ${p}  |  Mode: ${settings.mode}`].join('\n');
-  const cap = (t) => (t === 'AI' ? 'AI' : t[0] + t.slice(1).toLowerCase());
-  const rows = Object.keys(GROUPS).map((t) => ({ title: cap(t), description: `${GROUPS[t].length} commands`, id: `${p}menu ${t.toLowerCase()}` }));
-  const sections = Array.from({ length: Math.ceil(rows.length / 10) }, (_, i) => ({ title: i ? `More Categories ${i + 1}` : 'Browse Categories', rows: rows.slice(i * 10, i * 10 + 10) }));
+  const rows = [
+    { title: 'Menu', description: 'Browse all commands', id: `${p}menu` },
+    { title: 'Ping', description: 'Check speed', id: `${p}ping` },
+    { title: 'Alive', description: 'Check the bot is online', id: `${p}alive` },
+    { title: 'Settings', description: 'View bot settings', id: `${p}settings` },
+  ];
   await sendWithButtons(sock, self, {
     text,
     footer: 'POWERED BY ADEZ TECH',
-    buttons: [['Menu', `${p}menu`], ['Ping', `${p}ping`], ['Alive', `${p}alive`], ['Settings', `${p}settings`]],
-    list: { button: 'Tap Here!', sections },
+    list: { button: 'Tap Here!', sections: [{ title: 'Quick Actions', rows }] },
     fallback: `${text}\n\n${p}menu  ${p}ping  ${p}alive  ${p}settings`,
   });
+  console.log('Connected alert sent');
 }
 
 let announced = false;
@@ -84,7 +83,13 @@ async function start() {
   trackPresence(sock);
   // Every reply that quotes a message quotes the Arnold Adez contact card instead
   const rawSend = sock.sendMessage.bind(sock);
-  sock.sendMessage = (jid, content, opts) => rawSend(jid, restyle(content), opts?.quoted?.key && !opts.quoted.card ? { ...opts, quoted: quoteCard(opts.quoted, OWNER) } : opts);
+  // A plugin's final ✅ reaction becomes the command's own emoji (🎵 play, 🎬 video, 🗑️ del...). ⌛ and ❌ stay.
+  const reactAs = new Map();
+  const swapReaction = (c) => {
+    const e = c?.react?.text === '✅' && reactAs.get(c.react.key?.id);
+    return e && e !== '✅' ? { ...c, react: { ...c.react, text: e } } : c;
+  };
+  sock.sendMessage = (jid, content, opts) => rawSend(jid, swapReaction(restyle(content)), opts?.quoted?.key && !opts.quoted.card ? { ...opts, quoted: quoteCard(opts.quoted, OWNER) } : opts);
   sock.ev.on('call', (calls) => prefs.call(sock, calls).catch(console.error));
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
@@ -144,6 +149,8 @@ async function start() {
       const name = first.toLowerCase();
       if (!Object.hasOwn(commands, name)) continue;
       console.log('Command:', name);
+      reactAs.set(m.key.id, emojiFor(name));
+      setTimeout(() => reactAs.delete(m.key.id), 10 * 60 * 1000);
       const react = (emoji) => sock.sendMessage(m.key.remoteJid, { react: { text: emoji, key: m.key } }).catch(console.error);
       let lines;
       let emoji = '✅';
@@ -157,7 +164,7 @@ async function start() {
       if (lines === wendy.HANDLED) continue;
       if (name === 'mode') prefs.save();
       if (Array.isArray(lines) && GROUP_NOTICE.has(name) && emoji === '✅') lines = { notify: { title: 'GROUP SETTINGS UPDATED', message: lines.join('\n') } };
-      await react(emoji);
+      await react(emoji === '✅' ? emojiFor(name) : emoji);
       if (lines?.notify) {
         await notify(sock, m.key.remoteJid, { ...lines.notify, owner: OWNER }).catch(async (e) => {
           console.error('Notify failed:', e.message);

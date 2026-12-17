@@ -4,14 +4,11 @@ export default async (context) => {
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
   const message = `╭─❏ 「 Sᴜᴘᴘᴏʀᴛ Lɪɴᴋs」
-│ *Owner*
-│ https:
+│ 💬 *Support / Owner*
+│ https://wa.me/adeztech
 │
-│ *Channel Link*
-│ https:
-│
-│ *Group*
-│ https:
+│ 📢 *Channel*
+│ https://whatsapp.com/channel/0029Vb8N0xYLikgHxdGh790m
 ╰───────────────
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀𝐃𝐄𝐙 𝐗𝐌𝐃`;
 

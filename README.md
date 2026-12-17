@@ -169,6 +169,8 @@ Send `.menu` and tap **Browse Categories**. You can also type a category directl
 | `MODE` | `private` (owner only) or `public` | `private` |
 | `QUOTE_NAME` | Name on quoted replies | `ADEZ XMD` |
 | `NOTIFY_NAME` / `NOTIFY_LINK` | Notification name and channel link | configurable |
+| `SUPPORT_LINK` | Support link shown in the menu | `wa.me/adeztech` |
+| `BOT_IMAGE_URL` | Link to the menu picture. Fetched once and reused for every menu | built-in link |
 | `BUTTONS` | `on` / `off` for button menus | `on` |
 | `APP_URL` | Public URL, used for keep-alive | configurable |
 | `HEROKU_APP_NAME` | Heroku app name, used for keep-alive | none |

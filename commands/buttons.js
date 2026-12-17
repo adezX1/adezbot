@@ -1,9 +1,30 @@
 // One message with picture, text and tappable buttons .
 // If WhatsApp or the library refuses it, the caller falls back to picture + text.
-async function sendCard(sock, jid, { image, text, footer = '', buttons = [], list, quoted, mentions = [] }) {
+// The menu picture is fetched from its URL and uploaded to WhatsApp once, then the same uploaded media is
+// reused for every menu (refreshed every 6 hours). If the URL cannot be fetched, the local picture is used.
+const headerCache = new Map();
+const HEADER_TTL = 6 * 60 * 60 * 1000;
+async function pictureHeader(sock, image, fallbackImage, prepareWAMessageMedia) {
+  const key = image?.url || 'buffer';
+  const hit = headerCache.get(key);
+  if (hit && Date.now() - hit.at < HEADER_TTL) return hit.header;
+  let media;
+  try {
+    media = await prepareWAMessageMedia({ image }, { upload: sock.waUploadToServer });
+  } catch (e) {
+    if (!fallbackImage) throw e;
+    console.error('Menu picture URL failed, using local picture:', e.message);
+    media = await prepareWAMessageMedia({ image: fallbackImage }, { upload: sock.waUploadToServer });
+  }
+  const header = { hasMediaAttachment: true, ...media };
+  headerCache.set(key, { header, at: Date.now() });
+  return header;
+}
+
+async function sendCard(sock, jid, { image, fallbackImage, text, footer = '', buttons = [], list, quoted, mentions = [] }) {
   const { generateWAMessageFromContent, prepareWAMessageMedia } = await import('@whiskeysockets/baileys');
   const header = image
-    ? { hasMediaAttachment: true, ...(await prepareWAMessageMedia({ image }, { upload: sock.waUploadToServer })) }
+    ? await pictureHeader(sock, image, fallbackImage, prepareWAMessageMedia)
     : { hasMediaAttachment: false };
   const msg = generateWAMessageFromContent(jid, {
     viewOnceMessage: {
@@ -36,7 +57,7 @@ async function sendWithButtons(sock, jid, opts) {
   }
   const text = opts.fallback || opts.text;
   const plain = { text, mentions: opts.mentions };
-  const content = opts.image ? { image: opts.image, caption: text, mentions: opts.mentions } : plain;
+  const content = opts.image ? { image: opts.fallbackImage || opts.image, caption: text, mentions: opts.mentions } : plain;
   return sock.sendMessage(jid, content, opts.quoted ? { quoted: opts.quoted } : undefined);
 }
 
